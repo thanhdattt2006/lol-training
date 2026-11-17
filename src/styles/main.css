@@ -1,0 +1,11 @@
+/* ==========================================================================
+   LOL MECHANICS TRAINER - MAIN STYLESHEET ENTRYPOINT
+   Nạp Font chữ Esports ('Be Vietnam Pro' & 'Chakra Petch') và các module CSS
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&family=Chakra+Petch:wght@600;700&display=swap');
+@import './base.css';
+@import './hud.css';
+@import './modals.css';
+@import './draft-lobby.css';
+@import './options-menu.css';

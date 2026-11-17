@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LoL Mid-Lane Trainer — Tập Né Chiêu &amp; Kỹ Năng Đường Giữa</title>
+    <link rel="stylesheet" href="./src/styles/main.css" />
+</head>
+<body>
+    <!-- 1. CON TRỎ CHUỘT LOL TÙY CHỈNH -->
+    <div id="lol-cursor" data-hotspot="topleft"></div>
+
+    <!-- 2. KHUNG ĐỒ HỌA 2.5D ĐƯỜNG GIỮA SUMMONER'S RIFT -->
+    <div id="canvas-container"></div>
+
+    <!-- 3. HIỆU ỨNG NHÁY ĐỎ KHI TRÚNG ĐÒN & LỚP CHỮ BAY -->
+    <div id="damage-vignette"></div>
+    <div id="floating-layer"></div>
+
+    <!-- 4. THANH CHỈ SỐ TRÊN CÙNG (NGẮN GỌN, DỄ NHÌN) -->
+    <header id="top-hud">
+        <div class="top-hud-group hud-interactive">
+            <div class="stat-pill rank-stat-pill">
+                <img id="top-rank-icon" class="top-rank-icon" src="./src/assets/rank/iron.png" alt="Sắt Đoàn" />
+                <span class="stat-label">Rank</span>
+                <span id="top-rank-name" class="stat-val highlight-gold">Sắt Đoàn</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Điểm</span>
+                <span id="top-score" class="stat-val highlight-cyan">0</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Né Chiêu</span>
+                <span id="top-dodges" class="stat-val">0</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Hạ Gục</span>
+                <span id="top-cs" class="stat-val">0 Tướng • 0 Lính</span>
+            </div>
+            <div class="stat-pill">
+                <span class="stat-label">Trúng Skill</span>
+                <span id="top-accuracy" class="stat-val">100%</span>
+            </div>
+        </div>
+
+        <div class="top-hud-group hud-interactive">
+            <span id="hud-fps">60 FPS</span>
+            <button id="btn-open-settings-top" class="hex-btn-small">⚙ Cài Đặt</button>
+            <button id="btn-back-menu-top" class="hex-btn-small">⇄ Chọn Lại</button>
+        </div>
+    </header>
+
+    <!-- 5. THẺ NHẮC LUẬT MÁU 3-4-5 Ô GÓC TRÁI DƯỚI (NHÌN 1 GIÂY HIỂU NGAY) -->
+    <aside id="hp-rules-card" class="hud-interactive">
+        <div class="rules-title">Máu Mục Tiêu Đường Giữa</div>
+        <div class="rule-item">
+            <span>Lính Đánh Xa (3 HP)</span>
+            <span class="mini-pips">
+                <i class="mini-pip caster"></i><i class="mini-pip caster"></i><i class="mini-pip caster"></i>
+            </span>
+        </div>
+        <div class="rule-item">
+            <span>Lính Cận Chiến (4 HP)</span>
+            <span class="mini-pips">
+                <i class="mini-pip melee"></i><i class="mini-pip melee"></i><i class="mini-pip melee"></i><i class="mini-pip melee"></i>
+            </span>
+        </div>
+        <div class="rule-item">
+            <span>Tướng (5 HP)</span>
+            <span class="mini-pips">
+                <i class="mini-pip"></i><i class="mini-pip"></i><i class="mini-pip"></i><i class="mini-pip"></i><i class="mini-pip"></i>
+            </span>
+        </div>
+    </aside>
+
+    <!-- 6. THANH KỸ NĂNG ĐÁY MÀN HÌNH (HIỂN THỊ RÕ SÁT THƯƠNG Q: 1HP | W: +1HP | E: 1HP | R: 2HP) -->
+    <footer id="bottom-hud" class="hud-interactive">
+        <div class="lol-ability-dock">
+            <div class="champ-portrait-box">
+                <div class="champ-avatar-circle">
+                    <img id="hud-champ-portrait-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Ezreal.png" alt="Champion" />
+                    <div id="hud-champ-lvl">1</div>
+                </div>
+                <div class="passive-slot">
+                    <img id="hud-passive-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/passive/Ezreal_RisingSpellForce.png" alt="Passive" />
+                </div>
+                <div class="champ-meta">
+                    <div id="hud-champ-name">Ezreal</div>
+                    <div class="champ-aa-badge">Đánh thường: 1 HP</div>
+                </div>
+            </div>
+
+            <div class="abilities-and-bars">
+                <div class="abilities-row">
+                    <!-- Q -->
+                    <div class="ability-slot" data-slot="Q">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealQ.png" alt="Q" />
+                        <span class="ability-dmg-tag">1 HP</span>
+                        <span class="ability-key">Q</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+
+                    <!-- W -->
+                    <div class="ability-slot" data-slot="W">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealW.png" alt="W" />
+                        <span class="ability-dmg-tag">+1 HP</span>
+                        <span class="ability-key">W</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+
+                    <!-- E -->
+                    <div class="ability-slot" data-slot="E">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealE.png" alt="E" />
+                        <span class="ability-dmg-tag">1 HP</span>
+                        <span class="ability-key">E</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+
+                    <!-- R -->
+                    <div class="ability-slot" data-slot="R">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealR.png" alt="R" />
+                        <span class="ability-dmg-tag">2 HP</span>
+                        <span class="ability-key">R</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+
+                    <div class="ability-divider"></div>
+
+                    <!-- D -->
+                    <div class="ability-slot summoner-slot" data-slot="D">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerFlash.png" alt="D" />
+                        <span class="ability-key">D</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+
+                    <!-- F -->
+                    <div class="ability-slot summoner-slot" data-slot="F">
+                        <img class="ability-riot-img" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerHeal.png" alt="F" />
+                        <span class="ability-key">F</span>
+                        <div class="cd-overlay"></div>
+                        <div class="cd-timer"></div>
+                    </div>
+                </div>
+
+                <!-- Thanh 5 Ô Máu (5 HP) đồng bộ với thanh máu trên đầu tướng -->
+                <div class="bars-stack">
+                    <div class="hud-hp-pips-row">
+                        <div id="hud-hp-pips">
+                            <span class="hud-pip filled"></span>
+                            <span class="hud-pip filled"></span>
+                            <span class="hud-pip filled"></span>
+                            <span class="hud-pip filled"></span>
+                            <span class="hud-pip filled"></span>
+                        </div>
+                        <div id="hud-hp-text">5 / 5 HP</div>
+                    </div>
+                    <div class="hud-bar-track mp-track">
+                        <div id="hud-mp-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 7. MINIMAP GÓC DƯỚI PHẢI -->
+    <div id="minimap-box" class="hud-interactive">
+        <canvas id="minimap-canvas" width="156" height="156"></canvas>
+    </div>
+
+    <!-- ======================================================================
+         8. MÀN HÌNH CHỌN TƯỚNG DRAFT UI (Theo sample choose_champion.png)
+         Chỉ có Ezreal & Lux • 1 dòng Player • Không bảng ngọc • D/F chọn tự do
+         ====================================================================== -->
+    <div id="start-modal" class="hex-modal-backdrop hud-interactive">
+        <div class="hex-modal-panel draft-lobby-panel">
+            <!-- Header bar: Chế độ luyện tập + Banner trạng thái + Nút Cài Đặt -->
+            <header class="draft-top-bar">
+                <div class="draft-mode-tabs">
+                    <div class="mode-card" data-mode="dodge" title="Chỉ né chiêu địch • Mở khóa E &amp; D/F">
+                        <h3>1. Né Chiêu</h3>
+                    </div>
+                    <div class="mode-card" data-mode="skill" title="Tập bắn Tướng 5 HP &amp; Lính 3–4 HP">
+                        <h3>2. Xài Skill</h3>
+                    </div>
+                    <div class="mode-card selected" data-mode="both" title="Né chiêu + Dọn lính + Hạ Tướng">
+                        <h3>3. Thực Chiến</h3>
+                    </div>
+                </div>
+
+                <div class="draft-banner">
+                    <div class="draft-banner-title">Chọn Tướng Đường Giữa</div>
+                    <div class="draft-banner-rule"></div>
+                </div>
+
+                <div class="draft-top-actions">
+                    <button id="btn-open-settings-start" class="lol-flat-btn">⚙ Cài Đặt</button>
+                </div>
+            </header>
+
+            <!-- Thân màn hình: Cột Trái (1 dòng Player) | Vòng tròn Tướng (Ezreal & Lux) | Cột Phải -->
+            <div class="draft-stage">
+                <!-- CỘT TRÁI: CHỈ 1 DÒNG PLAYER DUY NHẤT -->
+                <aside class="draft-side-col">
+                    <div class="draft-player-card">
+                        <div class="draft-player-ring">
+                            <img id="draft-player-avatar" src="./src/assets/character/ezreal.png" alt="Player" />
+                        </div>
+                        <div class="draft-player-meta">
+                            <span class="draft-player-role">ĐANG CHỌN • MID</span>
+                            <span id="draft-player-name" class="draft-player-name">Ezreal</span>
+                            <span id="draft-player-title" class="draft-player-status">■■■■■ 5 HP • Nhà Thám Hiểm</span>
+                        </div>
+                    </div>
+
+                    <div class="draft-side-panel">
+                        <div class="draft-side-heading">Độ Khó AI</div>
+                        <div class="pill-btn-group">
+                            <button class="pill-btn diff-choice-btn" data-diff="easy">Dễ</button>
+                            <button class="pill-btn diff-choice-btn active" data-diff="normal">Thường</button>
+                            <button class="pill-btn diff-choice-btn" data-diff="hard">Khó</button>
+                            <button class="pill-btn diff-choice-btn" data-diff="challenger">T.Đấu</button>
+                        </div>
+                    </div>
+
+                    <div class="draft-side-panel">
+                        <div class="draft-side-heading">Bộ Chiêu Thức</div>
+                        <div id="draft-skill-list" class="draft-skill-list"></div>
+                    </div>
+                </aside>
+
+                <!-- TRUNG TÂM: VÒNG TRÒN CHỌN TƯỚNG (CHỈ EZREAL VÀ LUX) -->
+                <main class="draft-circle-arena">
+                    <div class="draft-dial-caption">Kho Tướng Khả Dụng (2 Tướng)</div>
+                    <div class="draft-champ-pair">
+                        <div class="champ-select-card active" data-champ="ezreal">
+                            <div class="champ-card-top">
+                                <img src="./src/assets/character/ezreal.png" alt="Ezreal" />
+                                <div>
+                                    <div class="champ-card-name">Ezreal</div>
+                                    <div class="champ-card-hp">■■■■■ 5 HP</div>
+                                </div>
+                            </div>
+                            <div class="champ-skill-pips">
+                                <span class="skill-mini-tag">Q <b>1HP</b></span>
+                                <span class="skill-mini-tag">W <b>+1HP</b></span>
+                                <span class="skill-mini-tag">E <b>1HP</b></span>
+                                <span class="skill-mini-tag">R <b>2HP</b></span>
+                            </div>
+                        </div>
+
+                        <div class="champ-select-card" data-champ="lux">
+                            <div class="champ-card-top">
+                                <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Lux.png" alt="Lux" />
+                                <div>
+                                    <div class="champ-card-name">Lux</div>
+                                    <div class="champ-card-hp">■■■■■ 5 HP</div>
+                                </div>
+                            </div>
+                            <div class="champ-skill-pips">
+                                <span class="skill-mini-tag">Q <b>1HP</b></span>
+                                <span class="skill-mini-tag">W <b>+1Giáp</b></span>
+                                <span class="skill-mini-tag">E <b>1HP</b></span>
+                                <span class="skill-mini-tag">R <b>2HP</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- CỘT PHẢI: CON TRỎ & ĐỘ NHẠY NHANH -->
+                <aside class="draft-side-col">
+                    <div class="draft-side-panel">
+                        <div class="draft-side-heading">Kiểu Con Trỏ Game</div>
+                        <div class="cursor-choices-row">
+                            <div class="cursor-choice-card active" data-cursor="modern">
+                                <img class="cursor-preview-icon" src="./src/assets/common/new_cursor.png" alt="Trỏ Mới" />
+                                <span class="cursor-choice-name">Trỏ Mới</span>
+                            </div>
+                            <div class="cursor-choice-card" data-cursor="legacy">
+                                <img class="cursor-preview-icon" src="./src/assets/common/old_cursor.png" alt="Cổ Điển" />
+                                <span class="cursor-choice-name">Cổ Điển</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="draft-side-panel">
+                        <div class="setting-row-top" style="margin-bottom: 2px;">
+                            <span>Độ Nhạy Chuột</span>
+                            <span id="val-start-sens" class="setting-val-tag">1.00x</span>
+                        </div>
+                        <input id="start-cursor-sens" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
+                    </div>
+
+                    <div class="draft-side-panel">
+                        <div class="draft-side-heading">Mục Tiêu &amp; Nguy Hiểm</div>
+                        <span style="font-size: 11.5px; color: #9fc0d4; line-height: 1.4;">
+                            • Lane: Yasuo / Zed + Lính (3–4 HP)<br />
+                            • Rìa sông: Lux, Morgana, Blitz, Thresh, Nidalee
+                        </span>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- ĐÁY MÀN HÌNH: CHỌN PHÉP BỔ TRỢ D & F TỰ DO + NÚT KHÓA TƯỚNG (KHÔNG BẢNG NGỌC) -->
+            <footer class="draft-bottom-dock">
+                <div class="draft-summoner-dock">
+                    <button id="btn-pick-d" type="button" class="summoner-slot-btn" title="Bấm để chọn Phép Bổ Trợ D">
+                        <div class="summoner-slot-icon-wrap">
+                            <img id="img-pick-d" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerFlash.png" alt="Phép D" />
+                            <span class="summoner-slot-key">D</span>
+                        </div>
+                        <div class="summoner-slot-meta">
+                            <strong id="label-pick-d">Tốc Biến</strong>
+                            <small>Bấm để đổi ▾</small>
+                        </div>
+                    </button>
+
+                    <button id="btn-swap-df" type="button" class="hex-btn-small" title="Hoán đổi D và F">⇄</button>
+
+                    <button id="btn-pick-f" type="button" class="summoner-slot-btn" title="Bấm để chọn Phép Bổ Trợ F">
+                        <div class="summoner-slot-icon-wrap">
+                            <img id="img-pick-f" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerHeal.png" alt="Phép F" />
+                            <span class="summoner-slot-key">F</span>
+                        </div>
+                        <div class="summoner-slot-meta">
+                            <strong id="label-pick-f">Hồi Máu</strong>
+                            <small>Bấm để đổi ▾</small>
+                        </div>
+                    </button>
+
+                    <!-- Popover 5 phép bổ trợ (gồm Thanh Tẩy) bật khi click D hoặc F -->
+                    <div id="summoner-popover" class="summoner-popover hidden">
+                        <div id="summoner-popover-title" class="summoner-popover-title">Chọn Phép Bổ Trợ</div>
+                        <div id="summoner-popover-grid" class="summoner-popover-grid"></div>
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="lol-flat-btn gold draft-lockin-btn">⚔ KHÓA TƯỚNG • VÀO TRẬN</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         9. MODAL CÀI ĐẶT HEXTECH OPTIONS (Khớp 1:1 theo settings_menu.png)
+         ====================================================================== -->
+    <div id="settings-modal" class="hex-modal-backdrop hidden hud-interactive">
+        <div class="lol-options-dialog">
+            <button id="btn-options-x" class="lol-close-circle" title="Đóng & Hủy">×</button>
+
+            <header class="lol-options-header">
+                <h2 class="lol-options-title">OPTIONS</h2>
+            </header>
+
+            <div class="lol-options-body">
+                <nav class="lol-options-sidebar" aria-label="Menu Cài Đặt">
+                    <button class="lol-tab-btn active" data-tab="hotkeys">Phím Tắt</button>
+                    <button class="lol-tab-btn" data-tab="video">Hình Ảnh</button>
+                    <button class="lol-tab-btn" data-tab="sound">Âm Thanh</button>
+                    <button class="lol-tab-btn" data-tab="interface">Giao Diện</button>
+                    <button class="lol-tab-btn" data-tab="game">Trận Đấu</button>
+                </nav>
+
+                <div class="lol-options-content-wrap">
+                    <div class="lol-content-topbar">
+                        <span id="options-tab-heading" class="lol-pane-heading">Phím Tắt &amp; Chế Độ Tung Chiêu</span>
+                        <button id="btn-reset-settings" class="lol-flat-btn">Mặc Định</button>
+                    </div>
+
+                    <div class="lol-options-pane">
+                        <!-- TAB 1: HOTKEYS -->
+                        <section class="lol-tab-panel active" data-tab="hotkeys">
+                            <div class="lol-cast-all-row">
+                                <button id="btn-quick-cast-all" class="lol-flat-btn">Bật Nhanh Tất Cả</button>
+                                <button id="btn-normal-cast-all" class="lol-flat-btn">Dùng Thường Tất Cả</button>
+                            </div>
+
+                            <div class="lol-hotkeys-groups">
+                                <div>
+                                    <div class="lol-hotkey-group-label">Kỹ Năng (Bấm thẻ để đổi Nhanh / Thường)</div>
+                                    <div class="lol-keycaps-row">
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="Q">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">Q</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealQ.png" alt="Q" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="W">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">W</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealW.png" alt="W" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="E">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">E</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealE.png" alt="E" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="R">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">R</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/EzrealR.png" alt="R" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="lol-hotkey-group-label">Phép Bổ Trợ</div>
+                                    <div class="lol-keycaps-row">
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="D">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">D</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerFlash.png" alt="D" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                        <button type="button" class="lol-keycap-card is-quick" data-slot="F">
+                                            <span class="lol-keycap-top">
+                                                <span class="lol-keycap-letter">F</span>
+                                                <img class="lol-keycap-icon" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerHeal.png" alt="F" />
+                                            </span>
+                                            <span class="lol-qc-toggle active">↷ Nhanh</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lol-opt-group">
+                                <div class="lol-pane-heading" style="font-size: 13px;">Tùy Chọn Dùng Chiêu Nhanh</div>
+                                <label class="lol-square-check">
+                                    <input id="chk-qc-indicator" type="checkbox" checked />
+                                    <span>Giữ phím hiện tầm chiêu, thả phím để bắn (Quick Cast With Indicator)</span>
+                                </label>
+                                <label class="lol-square-check">
+                                    <input id="chk-cast-another" type="checkbox" checked />
+                                    <span>Tự tung chiêu đang giữ tầm khi nhấn sang kỹ năng khác</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <!-- TAB 2: VIDEO -->
+                        <section class="lol-tab-panel" data-tab="video">
+                            <div class="lol-opt-group">
+                                <div class="lol-hotkey-group-label">Giới Hạn Khung Hình (FPS Cap)</div>
+                                <div class="fps-pill-group">
+                                    <button class="pill-btn fps-choice-btn" data-fps="30">30 FPS</button>
+                                    <button class="pill-btn fps-choice-btn" data-fps="40">40 FPS</button>
+                                    <button class="pill-btn fps-choice-btn" data-fps="60">60 FPS</button>
+                                    <button class="pill-btn fps-choice-btn" data-fps="80">80 FPS</button>
+                                    <button class="pill-btn fps-choice-btn" data-fps="120">120 FPS</button>
+                                    <button class="pill-btn fps-choice-btn active" data-fps="0">Không giới hạn</button>
+                                </div>
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="lol-hotkey-group-label">Màu Sắc &amp; Ánh Sáng</div>
+                                <div class="setting-row-top">
+                                    <span>Độ Sáng (Brightness)</span>
+                                    <span id="val-brightness" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-brightness" type="range" min="0.6" max="1.45" step="0.05" value="1.0" />
+                                <div class="setting-row-top">
+                                    <span>Độ Tương Phản (Contrast)</span>
+                                    <span id="val-contrast" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-contrast" type="range" min="0.7" max="1.45" step="0.05" value="1.0" />
+                                <div class="setting-row-top">
+                                    <span>Độ Rực Màu (Saturation)</span>
+                                    <span id="val-saturation" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-saturation" type="range" min="0.5" max="1.6" step="0.05" value="1.0" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="setting-row-top">
+                                    <span>Độ Phóng Đại Camera (Zoom)</span>
+                                    <span id="val-cam-pitch" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-cam-pitch" type="range" min="0.8" max="1.3" step="0.05" value="1.0" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <label class="lol-square-check">
+                                    <input id="set-colorblind" type="checkbox" />
+                                    <span>Chế Độ Mù Màu (Thanh Máu Vàng Tương Phản Cao)</span>
+                                </label>
+                                <label class="lol-square-check">
+                                    <input id="set-high-gfx" type="checkbox" checked />
+                                    <span>Hiệu ứng Hạt Năng Lượng Cao Cấp</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <!-- TAB 3: SOUND -->
+                        <section class="lol-tab-panel" data-tab="sound">
+                            <div class="lol-opt-group">
+                                <div class="setting-row-top">
+                                    <span>Âm Lượng Hiệu Ứng (SFX Volume)</span>
+                                    <span id="val-sfx-vol" class="setting-val-tag">65%</span>
+                                </div>
+                                <input id="set-sfx-vol" type="range" min="0" max="1" step="0.05" value="0.65" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <label class="lol-square-check">
+                                    <input id="set-sfx-muted" type="checkbox" />
+                                    <span>Tắt toàn bộ âm thanh hiệu ứng (Mute SFX)</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <!-- TAB 4: INTERFACE -->
+                        <section class="lol-tab-panel" data-tab="interface">
+                            <div class="lol-opt-group">
+                                <div class="setting-row-top">
+                                    <span>Tỉ Lệ Thanh Kỹ Năng HUD</span>
+                                    <span id="val-hud-scale" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-hud-scale" type="range" min="0.7" max="1.25" step="0.05" value="1.0" />
+                                <div class="setting-row-top">
+                                    <span>Tỉ Lệ Bản Đồ Nhỏ (Minimap Scale)</span>
+                                    <span id="val-minimap-scale" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-minimap-scale" type="range" min="0.75" max="1.35" step="0.05" value="1.0" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="lol-hotkey-group-label">Kiểu Con Trỏ Game</div>
+                                <div class="cursor-choices-row">
+                                    <div class="cursor-choice-card active" data-cursor="modern">
+                                        <img class="cursor-preview-icon" src="./src/assets/common/new_cursor.png" alt="Con Trỏ Mới" />
+                                        <span class="cursor-choice-name">Con Trỏ Mới</span>
+                                    </div>
+                                    <div class="cursor-choice-card" data-cursor="legacy">
+                                        <img class="cursor-preview-icon" src="./src/assets/common/old_cursor.png" alt="Con Trỏ Cổ Điển" />
+                                        <span class="cursor-choice-name">Cổ Điển</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="setting-row-top">
+                                    <span>Độ Nhạy Chuột</span>
+                                    <span id="val-cursor-sens" class="setting-val-tag">1.00x</span>
+                                </div>
+                                <input id="set-cursor-sens" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
+                                <div class="setting-row-top">
+                                    <span>Kích Thước Con Trỏ</span>
+                                    <span id="val-cursor-scale" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-cursor-scale" type="range" min="0.7" max="1.5" step="0.05" value="1.0" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <label class="lol-square-check">
+                                    <input id="set-show-hitbox" type="checkbox" />
+                                    <span>Hiện vòng Hitbox chân (Phím C)</span>
+                                </label>
+                                <label class="lol-square-check">
+                                    <input id="set-show-range" type="checkbox" />
+                                    <span>Hiện vòng Tầm Đánh Thường</span>
+                                </label>
+                                <label class="lol-square-check">
+                                    <input id="set-raw-input" type="checkbox" />
+                                    <span>Khóa chuột Raw Input (Pointer Lock)</span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <!-- TAB 5: GAME -->
+                        <section class="lol-tab-panel" data-tab="game">
+                            <div class="lol-opt-group">
+                                <label class="lol-square-check">
+                                    <input id="set-attack-cursor" type="checkbox" checked />
+                                    <span>Đánh Di Chuyển gần Con Trỏ (Attack Move on Cursor — A + Click)</span>
+                                </label>
+                                <label class="lol-square-check">
+                                    <input id="set-cam-locked" type="checkbox" checked />
+                                    <span>Khóa Camera theo Tướng (Phím Y)</span>
+                                </label>
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="setting-row-top">
+                                    <span>Tốc Độ Lia Camera (Camera Move Speed)</span>
+                                    <span id="val-cam-pan" class="setting-val-tag">100%</span>
+                                </div>
+                                <input id="set-cam-pan" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+                            </div>
+                            <div class="lol-opt-group">
+                                <div class="lol-hotkey-group-label">Độ Khó AI Đường Giữa</div>
+                                <div class="pill-btn-group">
+                                    <button class="pill-btn diff-choice-btn" data-diff="easy">Dễ</button>
+                                    <button class="pill-btn diff-choice-btn active" data-diff="normal">Thường</button>
+                                    <button class="pill-btn diff-choice-btn" data-diff="hard">Khó</button>
+                                    <button class="pill-btn diff-choice-btn" data-diff="challenger">Thách Đấu</button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="lol-options-footer">
+                <div class="lol-footer-group">
+                    <button id="btn-options-exit" class="lol-flat-btn lol-match-only">Về Sảnh</button>
+                    <button id="btn-options-restart" class="lol-flat-btn lol-match-only">Chơi Lại</button>
+                </div>
+                <div class="lol-footer-group">
+                    <button id="btn-options-okay" class="lol-flat-btn gold">Lưu</button>
+                    <button id="btn-options-cancel" class="lol-flat-btn">Hủy</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         10. MODAL KẾT THÚC TRẬN ĐẤU
+         ====================================================================== -->
+    <div id="gameover-modal" class="hex-modal-backdrop hidden hud-interactive">
+        <div class="hex-modal-panel" style="max-width: 620px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Kết Quả Trận Đấu</h2>
+            </div>
+
+            <div class="rank-showcase">
+                <img id="go-rank-icon" src="./src/assets/rank/gold.png" alt="Huy hiệu Rank" />
+                <div id="go-rank-name">Vàng Đoàn</div>
+            </div>
+
+            <div class="summary-stats-grid">
+                <div class="summary-stat-box">
+                    <div class="s-label">Tổng Điểm</div>
+                    <div id="go-score" class="s-val">0</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Thời Gian</div>
+                    <div id="go-time" class="s-val">0.0s</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Né Thành Công</div>
+                    <div id="go-dodges" class="s-val">0</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Hạ Gục</div>
+                    <div id="go-kills" class="s-val">0 Tướng • 0 Lính</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Độ Chính Xác</div>
+                    <div id="go-accuracy" class="s-val">100%</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Tốc Độ Tay (APM)</div>
+                    <div id="go-apm" class="s-val">0</div>
+                </div>
+            </div>
+
+            <div class="modal-actions-row">
+                <button id="btn-gameover-menu" class="hex-btn-secondary">⇄ Đổi Tướng / Phép</button>
+                <button id="btn-retry-game" class="hex-btn-primary">↻ Chơi Lại Ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>

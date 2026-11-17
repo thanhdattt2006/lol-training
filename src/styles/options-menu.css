@@ -1,0 +1,376 @@
+/* ==========================================================================
+   HEXTECH LOL OPTIONS MODAL (Khớp 1:1 theo src/assets/sample/settings_menu.png)
+   ========================================================================== */
+
+.lol-options-dialog {
+    position: relative;
+    width: 720px;
+    max-width: 96vw;
+    height: 552px;
+    max-height: 92vh;
+    background: linear-gradient(180deg, #061820 0%, #010a13 30%, #010a13 100%);
+    border: 2px solid #785a28;
+    box-shadow: 0 0 0 1px #1e2328, inset 0 1px 0 rgba(240, 230, 210, 0.14), 0 24px 68px rgba(0, 0, 0, 0.94);
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+.lol-close-circle {
+    position: absolute;
+    top: -13px;
+    right: -13px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a3136, #0b1116 80%);
+    border: 2px solid #c89b3c;
+    color: #cdbe91;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.85);
+    z-index: 10;
+    transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lol-close-circle:hover {
+    border-color: #f0e6d2;
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(200, 170, 110, 0.5);
+}
+
+.lol-options-header {
+    padding: 13px 20px 10px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(16, 86, 102, 0.42) 0%, rgba(1, 10, 19, 0) 72%);
+    border-bottom: 1px solid rgba(120, 90, 40, 0.55);
+}
+
+.lol-options-title {
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #c8aa6e;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.lol-options-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 164px 1fr;
+}
+
+/* Sidebar 5 Tabs (HOTKEYS, VIDEO, SOUND, INTERFACE, GAME) */
+.lol-options-sidebar {
+    background: linear-gradient(180deg, rgba(6, 22, 30, 0.65) 0%, #010a13 100%);
+    border-right: 1px solid rgba(120, 90, 40, 0.35);
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lol-tab-btn {
+    position: relative;
+    width: 100%;
+    padding: 10px 16px 10px 22px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #6b7d85;
+    transition: all 0.14s ease;
+}
+
+.lol-tab-btn:hover {
+    color: #cdbe91;
+    background: linear-gradient(90deg, rgba(16, 72, 86, 0.28) 0%, transparent 100%);
+}
+
+.lol-tab-btn.active {
+    color: #a3c7c2;
+    background: linear-gradient(90deg, rgba(14, 76, 92, 0.48) 0%, transparent 100%);
+}
+
+.lol-tab-btn.active::before {
+    content: '▸';
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #36d1dc;
+    font-size: 12px;
+}
+
+.lol-options-content-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: rgba(1, 10, 19, 0.92);
+}
+
+.lol-content-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 18px 6px;
+}
+
+.lol-pane-heading {
+    font-size: 14px;
+    font-weight: 700;
+    color: #5ea8a7;
+    letter-spacing: 0.3px;
+}
+
+.lol-flat-btn {
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, #16333d 0%, #0b1c24 100%);
+    border: 1px solid #3c6970;
+    color: #b7d7d4;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+
+.lol-flat-btn:hover {
+    border-color: #c89b3c;
+    color: #f0e6d2;
+    background: linear-gradient(180deg, #1f4450 0%, #102833 100%);
+}
+
+.lol-flat-btn.gold {
+    border-color: #c89b3c;
+    color: #f0e6d2;
+    background: linear-gradient(180deg, #1d3c47 0%, #0d2028 100%);
+}
+
+.lol-flat-btn.gold:hover {
+    border-color: #f0e6d2;
+    box-shadow: 0 0 12px rgba(200, 170, 110, 0.35);
+}
+
+.lol-options-pane {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 18px 14px;
+}
+
+.lol-options-pane::-webkit-scrollbar {
+    width: 6px;
+}
+
+.lol-options-pane::-webkit-scrollbar-track {
+    background: #031018;
+}
+
+.lol-options-pane::-webkit-scrollbar-thumb {
+    background: #175c63;
+    border-radius: 3px;
+}
+
+.lol-tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lol-tab-panel.active {
+    display: flex;
+}
+
+/* HOTKEYS Tab: Quick Cast All / Normal Cast All + Keycap Grid */
+.lol-cast-all-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.lol-hotkeys-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.lol-hotkey-group-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7ea7a9;
+    margin-bottom: 6px;
+}
+
+.lol-keycaps-row {
+    display: flex;
+    gap: 8px;
+}
+
+.lol-keycap-card {
+    width: 62px;
+    padding: 0;
+    background: linear-gradient(180deg, #0d1d24 0%, #061015 100%);
+    border: 1px solid #354c54;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.lol-keycap-card:hover {
+    border-color: #c89b3c;
+    box-shadow: 0 0 8px rgba(200, 155, 60, 0.3);
+}
+
+.lol-keycap-card.is-quick {
+    border-color: #2f7b85;
+}
+
+.lol-keycap-top {
+    position: relative;
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lol-keycap-letter {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: #e8dec2;
+}
+
+.lol-keycap-icon {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 2px;
+    border: 1px solid rgba(200, 170, 110, 0.55);
+    opacity: 0.9;
+}
+
+.lol-qc-toggle {
+    width: 100%;
+    height: 20px;
+    border-top: 1px solid #243b42;
+    background: #0a1b22;
+    color: #6b858c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+}
+
+.lol-qc-toggle.active {
+    background: linear-gradient(180deg, #133c46 0%, #09252d 100%);
+    color: #4de4e8;
+    border-top-color: #2f7b85;
+}
+
+.lol-match-only.hidden {
+    display: none;
+}
+
+/* Square Gold Checkboxes matching settings_menu.png */
+.lol-square-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #93b3b5;
+}
+
+.lol-square-check input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid #785a28;
+    background: #030c12;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.lol-square-check input[type='checkbox']:checked {
+    border-color: #c89b3c;
+    box-shadow: 0 0 6px rgba(200, 155, 60, 0.45);
+}
+
+.lol-square-check input[type='checkbox']:checked::after {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(180deg, #f0cf6e, #c88a24);
+}
+
+.lol-opt-group {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(53, 76, 84, 0.35);
+}
+
+.lol-opt-group:first-child {
+    border-top: none;
+    padding-top: 2px;
+}
+
+/* Footer Action Bar */
+.lol-options-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: #020c13;
+    border-top: 1px solid rgba(120, 90, 40, 0.55);
+}
+
+.lol-footer-group {
+    display: flex;
+    gap: 8px;
+}
+
+.lol-footer-group .lol-flat-btn {
+    min-width: 96px;
+}
+
+.fps-pill-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+@media (max-width: 680px) {
+    .lol-options-dialog {
+        height: 92vh;
+    }
+    .lol-options-body {
+        grid-template-columns: 1fr;
+    }
+    .lol-options-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(120, 90, 40, 0.35);
+    }
+}

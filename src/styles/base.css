@@ -1,0 +1,179 @@
+/* ==========================================================================
+   BASE STYLES, DESIGN TOKENS, CURSOR, CANVAS & SHARED BUTTON PRIMITIVES
+   ========================================================================== */
+
+:root {
+    --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Chakra Petch', 'Be Vietnam Pro', sans-serif;
+    --hex-bg-dark: #010a13;
+    --hex-bg-panel: rgba(7, 18, 29, 0.94);
+    --hex-gold-light: #f4ead5;
+    --hex-gold: #c8aa6e;
+    --hex-gold-bright: #e6b84c;
+    --hex-gold-dark: #785a28;
+    --hex-cyan: #00f2ff;
+    --hex-green: #2ecc71;
+    --hex-red: #ff2a55;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: none !important;
+}
+
+html,
+body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--hex-bg-dark);
+    font-family: var(--font-ui);
+    color: var(--hex-gold-light);
+    -webkit-font-smoothing: antialiased;
+}
+
+#canvas-container {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Con trỏ chuột LoL tùy chỉnh (Assets PNG thật: Mới & Cổ Điển) */
+#lol-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 38px;
+    height: 38px;
+    pointer-events: none;
+    z-index: 99999;
+    transform-origin: top left;
+    will-change: transform;
+}
+
+#lol-cursor img,
+#lol-cursor svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.85));
+}
+
+#lol-cursor[data-cursor-state='enemy'] img,
+#lol-cursor[data-cursor-state='attack_move'] img {
+    filter: drop-shadow(0 0 5px rgba(255, 30, 66, 0.8));
+}
+
+#lol-cursor[data-cursor-state='cast'] img,
+#lol-cursor[data-cursor-state='cast'] svg {
+    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.85));
+}
+
+/* Hiệu ứng nháy đỏ viền màn hình khi trúng kỹ năng địch */
+#damage-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+    box-shadow: inset 0 0 110px rgba(255, 25, 65, 0);
+}
+
+#damage-vignette.active {
+    animation: damagePulse 0.34s ease-out;
+}
+
+@keyframes damagePulse {
+    0% {
+        box-shadow: inset 0 0 130px rgba(255, 25, 65, 0.75);
+    }
+    100% {
+        box-shadow: inset 0 0 110px rgba(255, 25, 65, 0);
+    }
+}
+
+/* Lớp chữ bay sát thương / né chiêu dùng GPU transform */
+#floating-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.floating-text {
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    white-space: nowrap;
+    will-change: transform, opacity;
+}
+
+.floating-text.big {
+    font-size: 19px;
+}
+
+/* Các nút bấm Hextech dùng chung giữa HUD và Modals */
+.hex-btn-small {
+    font-family: var(--font-ui);
+    background: linear-gradient(180deg, #1b2d3e, #0e1a26);
+    border: 1px solid var(--hex-gold);
+    color: var(--hex-gold-light);
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+}
+
+.hex-btn-small:hover {
+    background: linear-gradient(180deg, #28445c, #152838);
+    border-color: #fff0c2;
+}
+
+.hex-btn-primary {
+    font-family: var(--font-display);
+    background: linear-gradient(180deg, #00b4d8 0%, #0077b6 100%);
+    border: 2px solid #90e0ef;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 12px 38px;
+    border-radius: 6px;
+    box-shadow: 0 0 24px rgba(0, 242, 255, 0.4);
+    transition: all 0.16s ease;
+}
+
+.hex-btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 32px rgba(0, 242, 255, 0.7);
+}
+
+.hex-btn-secondary {
+    font-family: var(--font-ui);
+    background: #172636;
+    border: 1.5px solid var(--hex-gold);
+    color: var(--hex-gold-light);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 6px;
+}

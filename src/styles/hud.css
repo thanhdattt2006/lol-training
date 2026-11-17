@@ -1,0 +1,488 @@
+/* ==========================================================================
+   IN-GAME HUD: TOP SCOREBOARD, 3-4-5 HP RULES CARD, ABILITY DOCK & MINIMAP
+   ========================================================================== */
+
+#top-hud {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.top-hud-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(6, 16, 26, 0.92);
+    border: 1.5px solid var(--hex-gold-dark);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+    padding: 7px 15px;
+    border-radius: 6px;
+    pointer-events: auto;
+}
+
+.stat-pill {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding-right: 14px;
+    border-right: 1px solid rgba(200, 170, 110, 0.22);
+}
+
+.stat-pill:last-child {
+    border-right: none;
+    padding-right: 0;
+}
+
+.stat-pill.rank-stat-pill {
+    align-items: center;
+}
+
+.top-rank-icon {
+    width: 32px;
+    height: 24px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+}
+
+.stat-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #93a8bc;
+}
+
+.stat-val {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--hex-gold-light);
+}
+
+.stat-val.highlight-cyan {
+    color: var(--hex-cyan);
+}
+
+.stat-val.highlight-gold {
+    color: var(--hex-gold-bright);
+}
+
+#hud-fps {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    color: #55efc4;
+    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+}
+
+/* Thẻ nhắc nhanh luật Máu 3-4-5 Ô ở góc trái dưới */
+#hp-rules-card {
+    position: fixed;
+    bottom: 14px;
+    left: 16px;
+    background: rgba(6, 16, 26, 0.92);
+    border: 1.5px solid var(--hex-gold-dark);
+    border-radius: 6px;
+    padding: 10px 14px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+}
+
+.rules-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--hex-gold-bright);
+    letter-spacing: 0.6px;
+}
+
+.rule-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dbe7f3;
+}
+
+.mini-pips {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.mini-pip {
+    width: 11px;
+    height: 8px;
+    border-radius: 1.5px;
+    background: #ff2a55;
+    border: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+.mini-pip.caster {
+    background: #ff6b6b;
+}
+
+.mini-pip.melee {
+    background: #e63946;
+}
+
+/* Thanh kỹ năng đáy màn hình (Q, W, E, R + D, F + 5 Ô Máu) */
+#bottom-hud {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) scale(var(--hud-scale, 1));
+    transform-origin: bottom center;
+    display: flex;
+    align-items: flex-end;
+    z-index: 20;
+}
+
+.lol-ability-dock {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(10, 22, 34, 0.96), rgba(3, 10, 17, 0.99));
+    border: 2px solid var(--hex-gold);
+    border-radius: 8px;
+    padding: 10px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.88);
+}
+
+.champ-portrait-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 14px;
+    border-right: 1px solid rgba(200, 170, 110, 0.25);
+}
+
+.champ-avatar-circle {
+    position: relative;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 2.5px solid var(--hex-gold);
+    background: #071629;
+}
+
+#hud-champ-portrait-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+#hud-champ-lvl {
+    position: absolute;
+    bottom: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #08131f;
+    border: 1.5px solid var(--hex-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.passive-slot {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--hex-gold);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+#hud-passive-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.champ-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+#hud-champ-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--hex-gold-light);
+}
+
+.champ-aa-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffe066;
+}
+
+.abilities-and-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.abilities-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ability-slot {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    background: #08131e;
+    border: 2px solid var(--hex-gold);
+    border-radius: 5px;
+    overflow: hidden;
+    transition: transform 0.08s ease;
+}
+
+.ability-slot.summoner-slot {
+    width: 46px;
+    height: 46px;
+    border-color: #a68b56;
+}
+
+.ability-riot-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ability-dmg-tag {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(0, 242, 255, 0.65);
+    color: var(--hex-cyan);
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    z-index: 3;
+}
+
+.ability-slot[data-slot="W"] .ability-dmg-tag {
+    color: #ffbe0b;
+    border-color: #ffbe0b;
+}
+
+.ability-slot[data-slot="R"] .ability-dmg-tag {
+    color: #ff4d6d;
+    border-color: #ff4d6d;
+}
+
+.ability-key {
+    position: absolute;
+    bottom: 2px;
+    right: 3px;
+    background: rgba(2, 8, 16, 0.9);
+    border: 1px solid var(--hex-gold);
+    padding: 0 5px;
+    border-radius: 3px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--hex-gold-light);
+    z-index: 3;
+}
+
+.ability-slot.cast-pulse {
+    animation: slotPulse 0.22s ease-out;
+}
+
+@keyframes slotPulse {
+    0% {
+        transform: scale(0.9);
+        border-color: #00f2ff;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.ability-slot.disabled-mode {
+    opacity: 0.25;
+    filter: grayscale(0.9);
+}
+
+.ability-slot.cleanse-ready {
+    border-color: #7bf1ff;
+    box-shadow: 0 0 14px rgba(123, 241, 255, 0.85), inset 0 0 8px rgba(123, 241, 255, 0.45);
+    animation: cleansePulse 0.65s infinite alternate ease-in-out;
+}
+
+@keyframes cleansePulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+}
+
+.cd-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: rgba(3, 9, 16, 0.86);
+    z-index: 4;
+}
+
+.cd-timer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff3c4;
+    text-shadow: 0 2px 6px #000;
+    z-index: 5;
+}
+
+.ability-divider {
+    width: 1px;
+    height: 40px;
+    background: rgba(200, 170, 110, 0.3);
+    margin: 0 3px;
+}
+
+/* Thanh 5 Ô Máu (5 HP Pips) dưới HUD */
+.bars-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.hud-hp-pips-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 16px;
+    background: #071018;
+    border: 1px solid #5c4928;
+    border-radius: 3px;
+    padding: 2px;
+}
+
+#hud-hp-pips {
+    display: flex;
+    flex: 1;
+    height: 100%;
+    gap: 3px;
+}
+
+.hud-pip {
+    flex: 1;
+    height: 100%;
+    border-radius: 2px;
+    transition: background 0.1s ease;
+}
+
+.hud-pip.filled {
+    background: linear-gradient(180deg, #55efc4, #2ecc71);
+}
+
+.hud-pip.shield {
+    background: #e0fbfc;
+}
+
+.hud-pip.empty {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#hud-hp-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+
+.hud-bar-track.mp-track {
+    position: relative;
+    width: 100%;
+    height: 8px;
+    background: #071018;
+    border: 1px solid #334e68;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+#hud-mp-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #1d4ed8, #38bdf8);
+}
+
+/* Minimap góc dưới phải */
+#minimap-box {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    width: 156px;
+    height: 156px;
+    transform: scale(var(--minimap-scale, 1));
+    transform-origin: bottom right;
+    background: #061017;
+    border: 2px solid var(--hex-gold);
+    border-radius: 6px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.85);
+    z-index: 20;
+    overflow: hidden;
+}
+
+#minimap-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* LoL Colorblind Mode: High-contrast Golden-Yellow Player HP & Portrait Border */
+body.colorblind-mode .hud-pip.filled {
+    background: linear-gradient(180deg, #ffe066, #d49b00);
+    border-color: #fff3b0;
+    box-shadow: 0 0 8px rgba(255, 209, 102, 0.55);
+}
+
+body.colorblind-mode #hud-champ-portrait {
+    border-color: #ffd166;
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.45);
+}
+
+@media (max-width: 860px) {
+    #minimap-box,
+    #hp-rules-card {
+        display: none;
+    }
+}

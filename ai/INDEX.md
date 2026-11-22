@@ -14,8 +14,9 @@
 | **[`ai/GAME_DESIGN_SPEC.md`](./GAME_DESIGN_SPEC.md)** | Đặc tả chi tiết cơ chế Gameplay: Hệ thống máu **3-4-5 Ô**, sát thương **Ezreal/Lux**, **5 Tướng địch đi vòng quanh vòng tròn**, cơ chế **Ẩn thân trong Bụi cỏ (Bush Stealth)** và luồng màn hình Lobby. |
 | **[`ai/ARCHITECTURE.md`](./ARCHITECTURE.md)** | Kiến trúc hiện tại (`js/`, `css/`, `assets/`) và **Kiến trúc mục tiêu chuẩn hiện đại trong `src/`** (Modular ES Modules, tách biệt Logic & Render, EventBus, Object Pool). |
 | **[`ai/CONVENTIONS.md`](./CONVENTIONS.md)** | Quy chuẩn đặt tên, cấu trúc file, quy tắc tối ưu **60–144 FPS**, quy tắc UI/UX ít chữ và chuẩn mở rộng Data-Driven. |
+| **[`ai/rule.md`](./rule.md)** | Quy tắc làm việc bắt buộc: chuẩn commit tiếng Anh (`feat:`, `fix:`, `chore:`, `docs:`), kiểm tra trước khi commit và **tự động commit sau khi xong mỗi Phase**. |
 | **[`ai/ROADMAP.md`](./ROADMAP.md)** | **Lộ trình Refactor (Migration Roadmap — Phase 1–4 đã hoàn tất)** để chuyển toàn bộ mã nguồn vào `src/`. |
-| **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)** | **Lộ trình Mở Rộng (Phase 5–8):** Vẽ/tích hợp assets Ezreal (`src/assets/character`), thay con trỏ PNG (`src/assets/common`), tái thiết kế Menu Hextech theo mẫu (`src/assets/sample`) và thêm tướng mới. |
+| **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)** | **Lộ trình Mở Rộng (Phase 5–14):** Sprite nhân vật, con trỏ PNG, Hextech Options/Client UI, cân bằng gameplay & mở rộng tướng. |
 
 ---
 

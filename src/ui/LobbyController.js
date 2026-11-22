@@ -92,9 +92,6 @@ export class LobbyController {
             });
         });
 
-        document.querySelectorAll('.diff-choice-btn').forEach((btn) => {
-            btn.addEventListener('click', () => settingsStore.update({ difficulty: btn.dataset.diff }));
-        });
         document.querySelectorAll('.cursor-choice-card').forEach((card) => {
             card.addEventListener('click', () => settingsStore.update({ cursorStyle: card.dataset.cursor }));
         });
@@ -140,7 +137,6 @@ export class LobbyController {
         };
         toggleGroup('.cursor-choice-card', 'cursorStyle', 'cursor');
         toggleGroup('.champ-select-card', 'championId', 'champ');
-        toggleGroup('.diff-choice-btn', 'difficulty', 'diff');
         this.syncDraftPlayerPreview(s);
         this.summonerPicker.sync(s);
         this.settingsModal.sync(s);

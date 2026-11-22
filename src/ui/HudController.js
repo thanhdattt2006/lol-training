@@ -55,6 +55,7 @@ export class HudController {
             topDodges: document.getElementById('top-dodges'),
             topCs: document.getElementById('top-cs'),
             topAcc: document.getElementById('top-accuracy'),
+            topIntensity: document.getElementById('top-intensity'),
             fps: document.getElementById('hud-fps'),
             vignette: document.getElementById('damage-vignette')
         };
@@ -162,6 +163,7 @@ export class HudController {
 
         const acc = stats.skillsCast > 0 ? Math.round((stats.skillsHit / stats.skillsCast) * 100) : 100;
         this._setText('acc', this.dom.topAcc, `${acc}%`);
+        this._setText('intensity', this.dom.topIntensity, `Cấp ${stats.intensityTier || 1}`);
     }
 
     updateAbilityCooldowns(player, modeConfig) {

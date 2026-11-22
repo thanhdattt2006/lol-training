@@ -2,6 +2,7 @@
  * Holds active match / background-demo world state and coordinates
  * WaveSystem, AISystem, and CombatSystem updates per frame.
  */
+import { getDifficultyState } from '../config/difficultyCurve.js';
 import { settingsStore } from '../config/settingsStore.js';
 import { getChampionConfig } from '../data/champions.data.js';
 import { getModeConfig } from '../data/modes.data.js';
@@ -15,7 +16,7 @@ import { eventBus } from './EventBus.js';
 
 function createEmptyStats() {
     return {
-        score: 0, timeSurvived: 0, dodgedCount: 0, closeDodgeCount: 0,
+        score: 0, timeSurvived: 0, intensityTier: 1, dodgedCount: 0, closeDodgeCount: 0,
         dodgeStreak: 0, maxDodgeStreak: 0, hitsTaken: 0,
         skillsCast: 0, skillsHit: 0, botsKilled: 0, minionsKilled: 0
     };
@@ -68,8 +69,8 @@ export class MatchSession {
         this.player.targetX = -95;
         this.player.targetY = 105;
         this.player.facingAngle = -Math.PI * 0.22;
-        this.enemies = [this.waveSystem.createEnemyBot(135, -95, 'yasuo')];
-        this.minions = this.waveSystem.createMinionWave();
+        this.enemies = [this.waveSystem.createEnemyBot(185, -135, 'yasuo')];
+        this.minions = this.waveSystem.createSingleMinion(this.player.x, this.player.y);
         this.perimeterCasters = this.waveSystem.createPerimeterCasters();
     }
 
@@ -86,14 +87,14 @@ export class MatchSession {
 
         const champCfg = getChampionConfig(settingsStore.get().championId);
         this.player = new Champion(champCfg, { isPlayer: true });
-        this.player.x = -110;
-        this.player.y = 115;
-        this.player.targetX = -110;
-        this.player.targetY = 115;
+        this.player.x = -150;
+        this.player.y = 145;
+        this.player.targetX = -150;
+        this.player.targetY = 145;
         this.player.facingAngle = -Math.PI * 0.22;
 
-        this.enemies = this.modeConfig.spawnTargetBots ? [this.waveSystem.createEnemyBot(145, -110, 'yasuo')] : [];
-        this.minions = this.modeConfig.spawnMinions ? this.waveSystem.createMinionWave() : [];
+        this.enemies = this.modeConfig.spawnTargetBots ? [this.waveSystem.createEnemyBot(210, -145, 'yasuo')] : [];
+        this.minions = this.modeConfig.spawnMinions ? this.waveSystem.createSingleMinion(this.player.x, this.player.y) : [];
         this.perimeterCasters = this.modeConfig.spawnEnemyHazards ? this.waveSystem.createPerimeterCasters() : [];
 
         eventBus.emit('floatingText', {
@@ -115,22 +116,30 @@ export class MatchSession {
     step(dt, s) {
         if (this.isRunning && !this.isPaused && this.player) {
             this.stats.timeSurvived += dt;
+            const diffState = getDifficultyState(this.stats.timeSurvived, this.stats.score);
+            this.stats.intensityTier = diffState.tier;
             this.player.level = Math.min(18, 1 + Math.floor(this.stats.score / 500));
             this.player.update(dt, { shouldTickCooldowns: true });
 
             for (const bot of this.enemies) {
                 if (bot.hp <= 0) continue;
-                this.aiSystem.updateLaneTargetBot(bot, dt, this.combatSystem.projectiles, s.difficulty);
+                this.aiSystem.updateLaneTargetBot(bot, dt, this.combatSystem.projectiles, diffState);
                 bot.update(dt);
             }
             this.aiSystem.updatePerimeterCasters(this.perimeterCasters, dt);
-            this.waveSystem.update(dt, { timeSurvived: this.stats.timeSurvived, modeConfig: this.modeConfig, minions: this.minions });
+            this.waveSystem.update(dt, {
+                timeSurvived: this.stats.timeSurvived,
+                modeConfig: this.modeConfig,
+                minions: this.minions,
+                player: this.player
+            });
             this.aiSystem.updateHazardSpawner(dt, {
                 modeConfig: this.modeConfig,
                 casters: this.perimeterCasters,
                 player: this.player,
-                difficulty: s.difficulty,
+                diffState,
                 timeSurvived: this.stats.timeSurvived,
+                score: this.stats.score,
                 combatSystem: this.combatSystem
             });
             this.combatSystem.update(dt, {
@@ -138,7 +147,6 @@ export class MatchSession {
                 enemies: this.enemies,
                 minions: this.minions,
                 stats: this.stats,
-                difficulty: s.difficulty,
                 highGraphics: s.highGraphics
             });
         } else if (this.player) {

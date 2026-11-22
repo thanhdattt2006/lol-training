@@ -4,7 +4,8 @@
  * - 5 Tướng Vòng Ngoài: Tuần tra vòng tròn, phát hiện Bụi Cỏ (Bush Stealth) & điều phối niệm chiêu.
  */
 
-import { DIFFICULTY_PROFILES, WORLD } from '../config/constants.js';
+import { WORLD } from '../config/constants.js';
+import { getDifficultyState } from '../config/difficultyCurve.js';
 import { eventBus } from '../core/EventBus.js';
 import { pickCasterSpell } from '../data/perimeterCasters.data.js';
 import { CollisionSystem } from './CollisionSystem.js';
@@ -21,12 +22,12 @@ export class AISystem {
     }
 
     /**
-     * AI né chiêu 90° + di chuyển Jiggle-step cho Yasuo / Zed.
+     * AI né chiêu 90° + di chuyển Jiggle-step cho Yasuo / Zed trên vùng sân mở rộng.
      */
-    updateLaneTargetBot(bot, dt, projectiles, difficulty = 'normal') {
+    updateLaneTargetBot(bot, dt, projectiles, diffState = null) {
         if (bot.rootTimer > 0 || bot.castLockTimer > 0) return;
 
-        const profile = DIFFICULTY_PROFILES[difficulty] || DIFFICULTY_PROFILES.normal;
+        const profile = diffState || getDifficultyState(0, 0);
         bot.aiChangeDirTimer -= dt;
         bot.aiReactionCooldown = Math.max(0, bot.aiReactionCooldown - dt);
 
@@ -39,21 +40,21 @@ export class AISystem {
                 const toBotY = bot.y - proj.y;
                 const dist = Math.hypot(toBotX, toBotY);
 
-                if (dist < 400 && dist > 30) {
+                if (dist < 420 && dist > 30) {
                     const dot = (toBotX * proj.vx + toBotY * proj.vy) / (dist * proj.speed);
                     if (dot > 0.86) {
                         if (Math.random() < profile.botDodgeChance) {
                             const perpX = -proj.vy / proj.speed;
                             const perpY = proj.vx / proj.speed;
                             const side = Math.random() > 0.5 ? 1 : -1;
-                            const dodgeDist = 120 + Math.random() * 65;
+                            const dodgeDist = 110 + Math.random() * 65;
                             bot.setMoveTarget(
                                 bot.x + perpX * side * dodgeDist,
                                 bot.y + perpY * side * dodgeDist
                             );
                         }
                         bot.aiReactionCooldown = profile.botReactionCooldown;
-                        bot.aiChangeDirTimer = 0.5;
+                        bot.aiChangeDirTimer = 0.55;
                         return;
                     }
                 }
@@ -63,9 +64,11 @@ export class AISystem {
         if (bot.aiChangeDirTimer <= 0 || !bot.isMoving) {
             bot.aiChangeDirTimer = profile.botJiggleInterval * (0.7 + Math.random() * 0.6);
             const angle = Math.random() * Math.PI * 2;
-            const stepDist = 90 + Math.random() * 140;
-            const nx = Math.max(-280, Math.min(310, bot.x + Math.cos(angle) * stepDist));
-            const ny = Math.max(-210, Math.min(120, bot.y + Math.sin(angle) * stepDist));
+            const stepDist = 110 + Math.random() * 170;
+            const limX = WORLD.ARENA_RX * 0.72;
+            const limY = WORLD.ARENA_RY * 0.68;
+            const nx = Math.max(-limX, Math.min(limX, bot.x + Math.cos(angle) * stepDist));
+            const ny = Math.max(-limY, Math.min(limY, bot.y + Math.sin(angle) * stepDist));
             bot.setMoveTarget(nx, ny);
         }
     }
@@ -87,15 +90,15 @@ export class AISystem {
     }
 
     /**
-     * Bộ đếm nhịp tung chiêu của 5 tướng vòng ngoài (chống Chain-CC & giới hạn chiêu chồng).
+     * Bộ đếm nhịp tung chiêu của 5 tướng vòng ngoài theo 1 đường cong tăng dần (chống Chain-CC).
      */
-    updateHazardSpawner(dt, { modeConfig, casters, player, difficulty, timeSurvived, combatSystem }) {
+    updateHazardSpawner(dt, { modeConfig, casters, player, diffState = null, timeSurvived = 0, score = 0, combatSystem }) {
         if (!modeConfig?.spawnEnemyHazards || casters.length === 0 || !player) return;
 
         this.hazardTimer -= dt;
         if (this.hazardTimer > 0) return;
 
-        const profile = DIFFICULTY_PROFILES[difficulty] || DIFFICULTY_PROFILES.normal;
+        const profile = diffState || getDifficultyState(timeSurvived, score);
         // Chống Chain-CC: tạm hoãn xả chiêu khi người chơi đang bị Trói hoặc vừa trúng chiêu
         if (player.rootTimer > 0 || player.recentHitGraceTimer > 0) {
             this.hazardTimer = 0.55;
@@ -103,14 +106,12 @@ export class AISystem {
         }
 
         const activeEnemyCount = combatSystem.countActiveEnemyHazards(casters);
-        if (activeEnemyCount >= (profile.maxSimultaneousHazards || 2)) {
+        if (activeEnemyCount >= (profile.maxSimultaneousHazards || 1)) {
             this.hazardTimer = 0.35;
             return;
         }
 
-        const floor = profile.speedUpFloor || 0.68;
-        const speedUp = Math.max(floor, 1 - timeSurvived * 0.0024);
-        this.hazardTimer = profile.hazardInterval * speedUp;
+        this.hazardTimer = profile.hazardInterval;
 
         const available = casters.filter((c, idx) => !c.isBusyCasting && idx !== this.lastCasterIndex);
         if (available.length === 0) return;

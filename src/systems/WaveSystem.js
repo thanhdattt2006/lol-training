@@ -3,7 +3,7 @@
  * 5 Tướng Vòng Ngoài và Hồi Sinh Tướng Mục Tiêu (Yasuo <-> Zed 5 HP).
  */
 
-import { UNIT_HP } from '../config/constants.js';
+import { UNIT_HP, WORLD } from '../config/constants.js';
 import { eventBus } from '../core/EventBus.js';
 import { getChampionConfig, LANE_TARGET_VARIANTS } from '../data/champions.data.js';
 import { PERIMETER_CASTER_ORDER } from '../data/perimeterCasters.data.js';
@@ -12,27 +12,17 @@ import { Minion } from '../entities/Minion.js';
 import { PerimeterCaster } from '../entities/PerimeterCaster.js';
 import { CollisionSystem } from './CollisionSystem.js';
 
-const MELEE_WAVE_POSITIONS = Object.freeze([
-    { x: -30, y: 10 },
-    { x: 15, y: -20 },
-    { x: 55, y: 18 }
-]);
-
-const CASTER_WAVE_POSITIONS = Object.freeze([
-    { x: 20, y: -80 },
-    { x: 75, y: -65 },
-    { x: 115, y: -35 }
-]);
-
 export class WaveSystem {
     constructor() {
         this.waveRespawnTimer = 0;
         this.waveLevel = 1;
+        this.nextMinionType = 'melee';
     }
 
     reset() {
         this.waveRespawnTimer = 0;
         this.waveLevel = 1;
+        this.nextMinionType = 'melee';
     }
 
     createPerimeterCasters() {
@@ -48,17 +38,34 @@ export class WaveSystem {
         return casters;
     }
 
-    createMinionWave() {
-        const list = [];
-        for (let i = 0; i < MELEE_WAVE_POSITIONS.length; i++) {
-            const p = MELEE_WAVE_POSITIONS[i];
-            list.push(new Minion('melee', p.x, p.y));
+    /**
+     * Chỉ sinh duy nhất 1 Lính tại 1 thời điểm (luân phiên Cận Chiến 4 HP <-> Đánh Xa 3 HP)
+     * ở vị trí thoáng trong vùng di chuyển mở rộng, tránh chồng lên người chơi.
+     */
+    createSingleMinion(avoidX = -120, avoidY = 120) {
+        const type = this.nextMinionType;
+        this.nextMinionType = type === 'melee' ? 'caster' : 'melee';
+
+        const maxRx = WORLD.ARENA_RX * 0.58;
+        const maxRy = WORLD.ARENA_RY * 0.55;
+        let sx = 95;
+        let sy = -35;
+        for (let attempt = 0; attempt < 10; attempt++) {
+            const angle = Math.random() * Math.PI * 2;
+            const r = 0.28 + Math.random() * 0.65;
+            const cx = Math.cos(angle) * maxRx * r;
+            const cy = Math.sin(angle) * maxRy * r;
+            if (Math.hypot(cx - avoidX, cy - avoidY) >= 180) {
+                sx = cx;
+                sy = cy;
+                break;
+            }
         }
-        for (let i = 0; i < CASTER_WAVE_POSITIONS.length; i++) {
-            const p = CASTER_WAVE_POSITIONS[i];
-            list.push(new Minion('caster', p.x, p.y));
-        }
-        return list;
+        return [new Minion(type, sx, sy)];
+    }
+
+    createMinionWave(avoidX = -120, avoidY = 120) {
+        return this.createSingleMinion(avoidX, avoidY);
     }
 
     createEnemyBot(x = 145, y = -110, variant = 'yasuo') {
@@ -76,8 +83,8 @@ export class WaveSystem {
         return bot;
     }
 
-    update(dt, { timeSurvived, modeConfig, minions }) {
-        this.waveLevel = 1 + Math.floor(timeSurvived / 20);
+    update(dt, { timeSurvived, modeConfig, minions, player = null }) {
+        this.waveLevel = 1 + Math.floor(timeSurvived / 30);
 
         if (!modeConfig?.spawnMinions) return;
 
@@ -91,15 +98,15 @@ export class WaveSystem {
 
         if (aliveCount === 0) {
             this.waveRespawnTimer += dt;
-            if (this.waveRespawnTimer >= 1.5) {
+            if (this.waveRespawnTimer >= 1.2) {
                 this.waveRespawnTimer = 0;
-                const freshWave = this.createMinionWave();
+                const nextMinions = this.createSingleMinion(player?.x ?? -120, player?.y ?? 120);
                 minions.length = 0;
-                minions.push(...freshWave);
+                minions.push(...nextMinions);
                 eventBus.emit('floatingText', {
-                    x: 0,
-                    y: -40,
-                    text: 'ĐỢT LÍNH MỚI XUẤT HIỆN!',
+                    x: nextMinions[0].x,
+                    y: nextMinions[0].y - 44,
+                    text: 'LÍNH MỚI XUẤT HIỆN!',
                     color: '#ffd166',
                     isBig: false
                 });
@@ -148,8 +155,8 @@ export class WaveSystem {
         unit.name = nextMeta.name;
         unit.portraitUrl = nextMeta.portraitUrl;
 
-        unit.x = 110 + (Math.random() - 0.5) * 180;
-        unit.y = -95 + (Math.random() - 0.5) * 130;
+        unit.x = 180 + (Math.random() - 0.5) * 360;
+        unit.y = -130 + (Math.random() - 0.5) * 240;
         unit.targetX = unit.x;
         unit.targetY = unit.y;
         unit.maxHp = UNIT_HP.CHAMPION;

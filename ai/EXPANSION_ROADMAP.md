@@ -132,17 +132,17 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 - Tốc chạy (`260 px/s`), `castTime` (`0.14s–0.18s`), tốc độ đạn (`1380 px/s` / `980 px/s`) và tốc đánh (`1.35/s`) hiện tại đều nhanh vượt chuẩn LoL `~30%–65%`, cộng thêm sân di chuyển nhỏ (`ARENA_RX: 410`) và đẻ 6 lính tụm một lúc gây sai logic game.
 
 ### Checklist Triển Khai
-- [ ] **11.1. Chuẩn hóa Tốc chạy, Cast Time & Tốc độ Đạn theo tỉ lệ LoL `0.54×`:**
-  - Cập nhật [`src/data/champions.data.js`](../src/data/champions.data.js): `ezreal` (`moveSpeed: 195`, `attackSpeed: 0.95`), `lux` (`moveSpeed: 198`, `attackSpeed: 0.90`).
-  - Cập nhật [`src/data/skills.data.js`](../src/data/skills.data.js): chuẩn hóa `castTime` (`Q/W/E ≈ 0.24s–0.25s`, `R ≈ 0.95s`) và `speed` (`Ezreal Q: 1020`, `W: 900`, `R: 1040`; `Lux Q: 660`, `E delay: 0.60s`), hạ tốc đạn đánh thường trong [`SkillCastSystem.js`](../src/systems/SkillCastSystem.js) (`1320 → 960 px/s`).
-  - Cập nhật [`src/data/perimeterCasters.data.js`](../src/data/perimeterCasters.data.js): hạ tốc đạn địch về tỉ lệ thực (`Lux Q: 580`, `Morgana Q: 540`, `Blitz Q: 780`, `Thresh Q: 760`, `Nidalee Q: 640`) và nâng tầm bắn `range` lên `1280–1400` khớp sân đấu rộng.
-- [ ] **11.2. Mở rộng Vùng Di Chuyển (`WORLD`) & Sửa Logic Spawn `1 Lính + 1 Tướng`:**
-  - Cập nhật [`src/config/constants.js`](../src/config/constants.js): mở rộng `ARENA_RX: 410 → 620`, `ARENA_RY: 295 → 430` (diện tích ~2.2×), đẩy vành đai bot tuần tra ra `PATROL_RX: 465 → 730`, `PATROL_RY: 335 → 510`, điều chỉnh `BUSH_ZONES` và `CAMERA_CONFIG` (`LOCK_FOLLOW_FACTOR: 0.52`, `MAX_PAN_X: 560`, `MAX_PAN_Y: 380`).
-  - Refactor [`src/systems/WaveSystem.js`](../src/systems/WaveSystem.js): bỏ sinh đoàn 6 lính (`MELEE_WAVE_POSITIONS` / `CASTER_WAVE_POSITIONS`); luôn chỉ giữ **tối đa 1 Lính địch** (luân phiên `Cận Chiến 4 HP` ↔ `Đánh Xa 3 HP`) và **1 Tướng mục tiêu** (`Yasuo` ↔ `Zed`), khi hạ lính tự hồi sinh 1 con mới sau `1.2s` ở vị trí thoáng.
-  - Mở rộng giới hạn di chuyển của bot `Yasuo/Zed` trong [`src/systems/AISystem.js`](../src/systems/AISystem.js) theo `ARENA_RX/RY` mới.
-- [ ] **11.3. Xóa 4 Độ Khó Thủ Công → 1 Thang Độ Khó Tự Tăng Dần Duy Nhất (`difficultyCurve.js`):**
-  - Tạo [`src/config/difficultyCurve.js`](../src/config/difficultyCurve.js) với hàm `getDifficultyState(timeSurvived, score)` trả về `{ tier, hazardInterval, hazardSpeedMult, windupMult, maxSimultaneousHazards, botDodgeChance, botReactionCooldown }`: khởi đầu êm (`Cấp 1`: `2.50s/chiêu`, `windupMult 1.25x`, `maxSimultaneousHazards: 1`), tăng dần đều theo thời gian/điểm tới `Cấp 10` (`1.05s/chiêu`, `windupMult 0.88x`, `maxSimultaneousHazards: 3`), giữ nguyên cơ chế **Anti-Chain-CC** để dễ playtest & tinh chỉnh cân bằng sau này.
-  - Xóa `DIFFICULTY_PROFILES` & `difficulty` khỏi [`constants.js`](../src/config/constants.js), bỏ cụm nút `.diff-choice-btn` khỏi Settings & Lobby, đồng thời hiển thị `Cấp Cường Độ` (`Cấp 1` → `Cấp 10`) trên Top HUD ở [`HudController.js`](../src/ui/HudController.js).
+- [x] **11.1. Chuẩn hóa Tốc chạy, Cast Time & Tốc độ Đạn theo tỉ lệ LoL `0.54×`:**
+  - Đã cập nhật [`src/data/champions.data.js`](../src/data/champions.data.js): `ezreal` (`moveSpeed: 180`, `attackSpeed: 0.95`), `lux` (`moveSpeed: 185`, `attackSpeed: 0.90`).
+  - Đã cập nhật [`src/data/skills.data.js`](../src/data/skills.data.js): chuẩn hóa `castTime` (`Q/W/E ≈ 0.24s–0.25s`, `R ≈ 0.95s`) và `speed` (`Ezreal Q: 1020`, `W: 900`, `R: 1040`; `Lux Q: 660`, `E delay: 0.60s`), hạ tốc đạn đánh thường trong [`SkillCastSystem.js`](../src/systems/SkillCastSystem.js) (`1320 → 960 px/s`).
+  - Đã cập nhật [`src/data/perimeterCasters.data.js`](../src/data/perimeterCasters.data.js): hạ tốc đạn địch về tỉ lệ thực (`Lux Q: 580`, `Morgana Q: 540`, `Blitz Q: 780`, `Thresh Q: 760`, `Nidalee Q: 640`) và nâng tầm bắn `range` lên `1280–1450` khớp sân đấu rộng.
+- [x] **11.2. Mở rộng Vùng Di Chuyển (`WORLD`) & Sửa Logic Spawn `1 Lính + 1 Tướng`:**
+  - Đã cập nhật [`src/config/constants.js`](../src/config/constants.js): mở rộng `ARENA_RX: 410 → 620`, `ARENA_RY: 295 → 430` (diện tích ~2.2×), đẩy vành đai bot tuần tra ra `PATROL_RX: 465 → 730`, `PATROL_RY: 335 → 510`, điều chỉnh `BUSH_ZONES` và `CAMERA_CONFIG` (`LOCK_FOLLOW_FACTOR: 0.52`, `MAX_PAN_X: 560`, `MAX_PAN_Y: 380`).
+  - Đã refactor [`src/systems/WaveSystem.js`](../src/systems/WaveSystem.js): bỏ sinh đoàn 6 lính (`MELEE_WAVE_POSITIONS` / `CASTER_WAVE_POSITIONS`); luôn chỉ giữ **tối đa 1 Lính địch** (luân phiên `Cận Chiến 4 HP` ↔ `Đánh Xa 3 HP`) và **1 Tướng mục tiêu** (`Yasuo` ↔ `Zed`), khi hạ lính tự hồi sinh 1 con mới sau `1.2s` ở vị trí thoáng.
+  - Đã mở rộng giới hạn di chuyển của bot `Yasuo/Zed` trong [`src/systems/AISystem.js`](../src/systems/AISystem.js) theo `ARENA_RX/RY` mới.
+- [x] **11.3. Xóa 4 Độ Khó Thủ Công → 1 Thang Độ Khó Tự Tăng Dần Duy Nhất (`difficultyCurve.js`):**
+  - Đã tạo [`src/config/difficultyCurve.js`](../src/config/difficultyCurve.js) với hàm `getDifficultyState(timeSurvived, score)` trả về `{ tier, hazardInterval, hazardSpeedMult, windupMult, maxSimultaneousHazards, botDodgeChance, botReactionCooldown }`: khởi đầu êm (`Cấp 1`: `2.50s/chiêu`, `windupMult 1.25x`, `maxSimultaneousHazards: 1`), tăng dần đều theo thời gian/điểm tới `Cấp 10` (`1.05s/chiêu`, `windupMult 0.88x`, `maxSimultaneousHazards: 3`), giữ nguyên cơ chế **Anti-Chain-CC**.
+  - Đã xóa `DIFFICULTY_PROFILES` & `difficulty` khỏi [`constants.js`](../src/config/constants.js), bỏ cụm nút `.diff-choice-btn` khỏi Settings & Lobby, đồng thời hiển thị `Cấp Cường Độ` (`#top-intensity`, `Cấp 1` → `Cấp 10`) trên Top HUD ở [`HudController.js`](../src/ui/HudController.js).
 
 ---
 

@@ -164,7 +164,7 @@ export const SkillCastSystem = {
                     x: player.x,
                     y: player.y,
                     targetEntity: targetUnit,
-                    speed: 1320,
+                    speed: 960,
                     damage: player.config.attackDamage || 1,
                     color: '#ffe066',
                     detonatesMark: true,

@@ -48,7 +48,7 @@ export const CHAMPIONS = Object.freeze({
     hitboxRadius: 35,
     attackRange: 360,
     attackDamage: 1,
-    attackSpeed: 1.35,
+    attackSpeed: 0.95,
     skills: {
       Q: 'ezreal_q',
       W: 'ezreal_w',
@@ -69,11 +69,11 @@ export const CHAMPIONS = Object.freeze({
     baseMp: 100,
     hpRegen: 0,
     mpRegen: 9.0,
-    moveSpeed: 255,
+    moveSpeed: 185,
     hitboxRadius: 35,
     attackRange: 360,
     attackDamage: 1,
-    attackSpeed: 1.2,
+    attackSpeed: 0.90,
     skills: {
       Q: 'lux_q',
       W: 'lux_w',

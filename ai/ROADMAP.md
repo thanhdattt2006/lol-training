@@ -61,8 +61,14 @@ Khi thực hiện refactor ở các phiên chat tiếp theo, hãy làm lần lư
 
 ---
 
-## 3. Lộ Trình Mở Rộng Tính Năng Sau Khi Hoàn Tất Refactor (Phase 5+)
+## 3. Lộ Trình Mở Rộng Tính Năng Sau Khi Hoàn Tất Refactor (Phase 5 – Phase 14)
 
-> Toàn bộ kế hoạch mở rộng chi tiết (vẽ & tích hợp asset **Ezreal** từ `src/assets/character/`, thay thế **Con trỏ game** từ `src/assets/common/`, tái thiết kế **Menu & Options UI** theo `src/assets/sample/settings_menu.png`, và mở rộng kho tướng/drill ở Phase 8) đã được tách riêng thành tài liệu chuyên sâu tại **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)**.
+> Toàn bộ kế hoạch mở rộng chi tiết đã được tách riêng thành tài liệu chuyên sâu tại **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)**, bao gồm:
+> - **Đã hoàn tất (Phase 5–10):** Sprite 16-frame Ezreal, Con trỏ PNG chuẩn hotspot, Hextech Options 5 tab (FPS Cap, ánh sáng/màu sắc, mù màu), 10 huy hiệu Rank PNG, cân bằng AI/Anti-Chain-CC, Phép Thanh Tẩy (`Cleanse`) và chọn D/F tự do.
+> - **Ưu tiên kế tiếp (Phase 11–13):**
+>   - **Phase 11:** Chuẩn hóa tốc độ di chuyển/cast/đạn về tỉ lệ LoL (`0.54×`), mở rộng sân đấu (`ARENA 620×430`, `PATROL 730×510`), đổi sang **1 Lính + 1 Tướng** cùng lúc, và thay 4 mức độ khó cũ bằng **1 thang độ khó tự tăng dần duy nhất**.
+>   - **Phase 12:** Tái thiết kế luồng 2 màn hình chuẩn League Client: **Màn 1 Chọn Chế Độ** ([`choose_mode.png`](../src/assets/sample/choose_mode.png)) $\rightarrow$ **Màn 2 Chọn Tướng** ([`choose_champion.png`](../src/assets/sample/choose_champion.png)) sạch toàn bộ widget thừa.
+>   - **Phase 13:** Pipeline **2.5D Painted Sprite Sheet** (Nano Pro + Python Auto Foot-Anchor Align) cho toàn bộ tướng & lính.
+> - **Tương lai (Phase 14):** Thêm tướng mới (Ahri, Yasuo, Zed), bot rìa (Pyke, Xerath, Vel'Koz) và Telemetry.
 
-Hãy đọc [`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md) trước khi bắt đầu **Phase 5**, **Phase 6** hoặc **Phase 7**.
+Hãy đọc [`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md) trước khi triển khai các Phase tiếp theo.

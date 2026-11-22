@@ -13,8 +13,11 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 | **Phase 7** | Tái thiết kế **Menu Options & Sảnh Lobby** theo UI Hextech Client | [`src/assets/sample/settings_menu.png`](../src/assets/sample/settings_menu.png) | `index.html`, `SettingsModalController.js`, `LobbyController.js`, `src/styles/` |
 | **Phase 8** | Thay **Icon Rank PNG** (`src/assets/rank/`) & Tinh gọn **Settings Menu** | [`src/assets/rank/`](../src/assets/rank/) | `ranks.js`, `AssetLoader.js`, `HudController.js`, `LobbyController.js`, `HotkeysTabController.js` |
 | **Phase 9** | Cân bằng AI, Chống Chain-CC & Thêm Phép **Thanh Tẩy (`Cleanse`)** | DataDragon `SummonerBoost.png` | `constants.js`, `AISystem.js`, `CombatSystem.js`, `CombatResolver.js`, `summoners.data.js` |
-| **Phase 10** | Tái thiết kế **Màn Chọn Tướng (`#start-modal`)** & Chọn D/F Tự Do | [`src/assets/sample/choose_champion.png`](../src/assets/sample/choose_champion.png) | `index.html`, `draft-lobby.css`, `DraftSummonerPicker.js`, `LobbyController.js` |
-| **Phase 11** | Thêm Tướng mới, Boss vòng ngoài & Chế độ luyện tập chuyên sâu | *Dựa trên Data Registry hiện có* | `src/data/`, `src/rendering/champions/`, `MatchSession.js` |
+| **Phase 10** | Màn Chọn Tướng Draft ban đầu & Chọn D/F Tự Do | [`src/assets/sample/choose_champion.png`](../src/assets/sample/choose_champion.png) | `index.html`, `draft-lobby.css`, `DraftSummonerPicker.js`, `LobbyController.js` |
+| **Phase 11** | Tái cân bằng tốc độ chuẩn **tỉ lệ LoL (`0.54×`)**, mở rộng Arena, **1 Lính + 1 Tướng** & **1 thang độ khó tăng dần** | Số liệu LoL Wiki (`hitbox 65u → 35px`) | `difficultyCurve.js`, `constants.js`, `champions.data.js`, `skills.data.js`, `perimeterCasters.data.js`, `WaveSystem.js`, `AISystem.js`, `SkillCastSystem.js`, `HudController.js` |
+| **Phase 12** | Luồng 2 màn hình chuẩn **League Client**: Màn Chọn Chế Độ (`choose_mode.png`) $\rightarrow$ Màn Chọn Tướng (`choose_champion.png`) sạch tính năng thừa | [`src/assets/sample/choose_mode.png`](../src/assets/sample/choose_mode.png), [`choose_champion.png`](../src/assets/sample/choose_champion.png) | `index.html`, `src/styles/lol-client.css`, `LobbyController.js`, `DraftSummonerPicker.js`, `SettingsModalController.js` |
+| **Phase 13** | Pipeline **2.5D Painted Sprite Sheet (Nano Pro + Python Auto-Align)** mượt cho toàn bộ Tướng & Lính | [`src/assets/character/ezreal_sheet.png`](../src/assets/character/ezreal_sheet.png) | `tools/align_spritesheet.py`, `SpriteCharacterRenderer.js`, `EntityRenderer.js`, `src/assets/character/` |
+| **Phase 14** | Thêm Tướng mới, Boss vòng ngoài & Chế độ luyện tập chuyên sâu | *Dựa trên Data Registry hiện có* | `src/data/`, `src/rendering/champions/`, `MatchSession.js` |
 
 ---
 
@@ -123,12 +126,79 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 
 ---
 
-## Phase 11: Mở Rộng Nội Dung Gameplay & Luyện Phản Xạ Chuyên Sâu *(Kế tiếp)*
+## Phase 11: Tái Cân Bằng Gameplay Chuẩn Tỉ Lệ LoL, Mở Rộng Arena & 1 Thang Độ Khó Tăng Dần *(Ưu tiên kế tiếp)*
 
-- [ ] **11.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
+### Bối cảnh & Tỉ lệ chuẩn hóa (`hitbox 65 LoL units → 35 px ≈ 0.54×`)
+- Tốc chạy (`260 px/s`), `castTime` (`0.14s–0.18s`), tốc độ đạn (`1380 px/s` / `980 px/s`) và tốc đánh (`1.35/s`) hiện tại đều nhanh vượt chuẩn LoL `~30%–65%`, cộng thêm sân di chuyển nhỏ (`ARENA_RX: 410`) và đẻ 6 lính tụm một lúc gây sai logic game.
+
+### Checklist Triển Khai
+- [ ] **11.1. Chuẩn hóa Tốc chạy, Cast Time & Tốc độ Đạn theo tỉ lệ LoL `0.54×`:**
+  - Cập nhật [`src/data/champions.data.js`](../src/data/champions.data.js): `ezreal` (`moveSpeed: 195`, `attackSpeed: 0.95`), `lux` (`moveSpeed: 198`, `attackSpeed: 0.90`).
+  - Cập nhật [`src/data/skills.data.js`](../src/data/skills.data.js): chuẩn hóa `castTime` (`Q/W/E ≈ 0.24s–0.25s`, `R ≈ 0.95s`) và `speed` (`Ezreal Q: 1020`, `W: 900`, `R: 1040`; `Lux Q: 660`, `E delay: 0.60s`), hạ tốc đạn đánh thường trong [`SkillCastSystem.js`](../src/systems/SkillCastSystem.js) (`1320 → 960 px/s`).
+  - Cập nhật [`src/data/perimeterCasters.data.js`](../src/data/perimeterCasters.data.js): hạ tốc đạn địch về tỉ lệ thực (`Lux Q: 580`, `Morgana Q: 540`, `Blitz Q: 780`, `Thresh Q: 760`, `Nidalee Q: 640`) và nâng tầm bắn `range` lên `1280–1400` khớp sân đấu rộng.
+- [ ] **11.2. Mở rộng Vùng Di Chuyển (`WORLD`) & Sửa Logic Spawn `1 Lính + 1 Tướng`:**
+  - Cập nhật [`src/config/constants.js`](../src/config/constants.js): mở rộng `ARENA_RX: 410 → 620`, `ARENA_RY: 295 → 430` (diện tích ~2.2×), đẩy vành đai bot tuần tra ra `PATROL_RX: 465 → 730`, `PATROL_RY: 335 → 510`, điều chỉnh `BUSH_ZONES` và `CAMERA_CONFIG` (`LOCK_FOLLOW_FACTOR: 0.52`, `MAX_PAN_X: 560`, `MAX_PAN_Y: 380`).
+  - Refactor [`src/systems/WaveSystem.js`](../src/systems/WaveSystem.js): bỏ sinh đoàn 6 lính (`MELEE_WAVE_POSITIONS` / `CASTER_WAVE_POSITIONS`); luôn chỉ giữ **tối đa 1 Lính địch** (luân phiên `Cận Chiến 4 HP` ↔ `Đánh Xa 3 HP`) và **1 Tướng mục tiêu** (`Yasuo` ↔ `Zed`), khi hạ lính tự hồi sinh 1 con mới sau `1.2s` ở vị trí thoáng.
+  - Mở rộng giới hạn di chuyển của bot `Yasuo/Zed` trong [`src/systems/AISystem.js`](../src/systems/AISystem.js) theo `ARENA_RX/RY` mới.
+- [ ] **11.3. Xóa 4 Độ Khó Thủ Công → 1 Thang Độ Khó Tự Tăng Dần Duy Nhất (`difficultyCurve.js`):**
+  - Tạo [`src/config/difficultyCurve.js`](../src/config/difficultyCurve.js) với hàm `getDifficultyState(timeSurvived, score)` trả về `{ tier, hazardInterval, hazardSpeedMult, windupMult, maxSimultaneousHazards, botDodgeChance, botReactionCooldown }`: khởi đầu êm (`Cấp 1`: `2.50s/chiêu`, `windupMult 1.25x`, `maxSimultaneousHazards: 1`), tăng dần đều theo thời gian/điểm tới `Cấp 10` (`1.05s/chiêu`, `windupMult 0.88x`, `maxSimultaneousHazards: 3`), giữ nguyên cơ chế **Anti-Chain-CC** để dễ playtest & tinh chỉnh cân bằng sau này.
+  - Xóa `DIFFICULTY_PROFILES` & `difficulty` khỏi [`constants.js`](../src/config/constants.js), bỏ cụm nút `.diff-choice-btn` khỏi Settings & Lobby, đồng thời hiển thị `Cấp Cường Độ` (`Cấp 1` → `Cấp 10`) trên Top HUD ở [`HudController.js`](../src/ui/HudController.js).
+
+---
+
+## Phase 12: Luồng 2 Màn Hình Chuẩn League Client (`choose_mode.png` → `choose_champion.png`)
+
+### Phân tích 2 Ảnh Mẫu Chính Thức
+1. **Màn Hình 1 — Chọn Chế Độ ([`src/assets/sample/choose_mode.png`](../src/assets/sample/choose_mode.png)):**
+   - Nền cảnh Summoner's Rift phủ gradient xanh đen Hextech `#010a13 → #061824`.
+   - Thanh đầu tối giản: chỉ giữ tab đang chọn **`LUYỆN TẬP`** (bỏ sạch PVP / Co-op / Custom / Trophy thừa) và nút **`⚙ Cài Đặt`** góc phải.
+   - Khu vực chính hiển thị **3 Cột Huy Hiệu Chế Độ** đặt ngang nhau đúng phong cách `SUMMONER'S RIFT / ARAM / SPELLBOOK`:
+     1. **`TẬP NÉ CHIÊU`** *(chỉ né kỹ năng địch, mở khóa E & D/F)*
+     2. **`TẬP XÀI SKILL`** *(tập tung chiêu vào 1 Lính + 1 Tướng mục tiêu)*
+     3. **`THỰC CHIẾN MID`** *(kết hợp Né chiêu + 1 Lính + 1 Tướng, độ khó tăng dần)*
+   - Dưới đường kẻ ngang mờ: mô tả ngắn + các dòng quy tắc gắn ký hiệu kim cương vàng `◈` của chế độ đang chọn (không tạo nút phụ giả).
+   - Giữa đáy màn hình: nút **`XÁC NHẬN` (`CONFIRM`)** vát góc viền cyan `#0ac8b9` kèm nút tròn trái kiểu LoL Client; bấm vào sẽ chuyển mượt sang Màn Hình 2.
+2. **Màn Hình 2 — Chọn Tướng ([`src/assets/sample/choose_champion.png`](../src/assets/sample/choose_champion.png)):**
+   - **Nền Splash Art toàn khung:** Tự động đổi ảnh Splash Art HD (`Ezreal_0.jpg` / `Lux_0.jpg`) phủ tối sang trọng theo tướng đang chọn.
+   - **Thanh đỉnh:** Tiêu đề `CHỌN TƯỚNG ĐƯỜNG GIỮA` + thanh vạch chuyển sắc vàng-đỏ, nút `‹ Đổi Chế Độ` quay về Màn 1 bên trái, nút `⚙ Cài Đặt` bên phải.
+   - **Cột trái — Chỉ 1 dòng Player duy nhất:** Avatar tròn **chân dung cận mặt DataDragon** (`Ezreal.png` / `Lux.png`, không dùng sprite toàn thân bé xíu), nhãn `ĐANG CHỌN • MID` + tên tướng. **Xóa sạch** khung `Độ Khó AI` và danh sách chữ `Bộ Chiêu Thức`.
+   - **Vòng tròn trung tâm:** Giữ đúng vòng đồng hồ chia độ Hextech của `choose_champion.png`, chỉ hiển thị **2 ô chân dung vuông lớn của `Ezreal` và `Lux`** (không nhồi 4 badge chiêu vào trong ô ảnh, không có tướng chưa làm).
+   - **Xóa sạch cột phải thừa:** Đưa `Kiểu Con Trỏ` và `Độ Nhạy Chuột` về duy nhất trong `⚙ Cài Đặt -> Giao Diện`; xóa hộp `Mục Tiêu & Nguy Hiểm` và 5 dòng địch trống.
+   - **Thanh đáy (không có Bảng Ngọc & Chat):** Nút **`KHÓA TƯỚNG` (`LOCK IN`)** nổi bật chính giữa kèm **2 ô vuông Phép Bổ Trợ `D` & `F` + `⇄`** bấm mở popover chọn tự do cả 5 phép (`Tốc Biến`, `Tốc Hành`, `Hồi Máu`, `Lá Chắn`, `Thanh Tẩy`).
+
+### Checklist Triển Khai
+- [ ] **12.1. Tạo hệ thống CSS League Client ([`src/styles/lol-client.css`](../src/styles/lol-client.css)):**
+  - Thay thế `draft-lobby.css` bằng `lol-client.css` (nhúng trong `main.css`), dựng chuẩn màu LCU (`#010a13`, `#091428`, `#c8aa6d`, `#0ac8b9`, `#f0e6d2`) cho cả `#mode-select-screen` (khớp `choose_mode.png`) và `#champ-select-screen` (khớp `choose_champion.png`).
+- [ ] **12.2. Xây dựng luồng chuyển màn hình trong [`index.html`](../index.html) & [`LobbyController.js`](../src/ui/LobbyController.js):**
+  - Màn 1 (`#mode-select-screen`) chọn 1 trong 3 chế độ → bấm `XÁC NHẬN` → chuyển sang Màn 2 (`#champ-select-screen`) → bấm `KHÓA TƯỚNG` → vào trận; hỗ trợ nút `‹ Đổi Chế Độ` quay lại Màn 1 và đóng popover D/F sạch sẽ.
+  - Giữ toàn bộ chỉnh `Kiểu Con Trỏ` & `Độ Nhạy Chuột` tập trung duy nhất trong `#settings-modal` (đồng bộ `SettingsModalController.js` không còn `start-cursor-sens` trùng lặp).
+
+---
+
+## Phase 13: Nâng Cấp Pipeline 2.5D Painted Sprite Sheet (Nano Pro + Auto-Align) Cho Toàn Bộ Nhân Vật
+
+### Phương án kỹ thuật đã chốt (Lựa chọn A — 2.5D Painted Sprite đồng bộ với `midlane_map.jpg`)
+- Hiện tại chỉ có `Ezreal` dùng sprite PNG, toàn bộ các nhân vật còn lại (`Lux`, `Yasuo`, `Zed`, `Morgana`, `Blitzcrank`, `Thresh`, `Nidalee`, `Minions`) đang vẽ bằng hình học Canvas 2D vector.
+- Để spritesheet gen từ AI (**Nano Pro**) chạy **mượt thực sự không rung giật**, mọi sheet mới bắt buộc đi qua pipeline 4 bước: *Ảnh Reference chuẩn $\rightarrow$ Nano Pro gen lưới nền Chroma-key đồng nhất $\rightarrow$ Script Python tách nền + khử viền `defringe` $\rightarrow$ Auto Foot-Anchor Align (khóa chung trục chân `bottomY` + tâm `centerX` + chiều cao trên mọi frame)*.
+
+### Checklist Triển Khai
+- [ ] **13.1. Tạo công cụ chuẩn hóa hậu kỳ [`tools/align_spritesheet.py`](../tools/align_spritesheet.py):**
+  - Tự động cắt lưới `4×4`, tách nền khử viền xanh/tím, căn chuẩn tuyệt đối vị trí chân & kích thước nhân vật giữa tất cả 16 ô, xuất PNG ARGB sạch và chạy chuẩn hóa lại `src/assets/character/ezreal_sheet.png`.
+- [ ] **13.2. Nâng cấp [`SpriteCharacterRenderer.js`](../src/rendering/SpriteCharacterRenderer.js) & [`EntityRenderer.js`](../src/rendering/EntityRenderer.js):**
+  - Loại bỏ mờ bóng ma (*ghost crossfade blending*) khi chuyển bước chạy để khung hình sắc nét ở 60–144 FPS sau khi đã căn chân chuẩn.
+  - Mở rộng `EntityRenderer` hỗ trợ `spriteConfig` cho cả **Player (`Ezreal`, `Lux`)**, **Tướng mục tiêu (`Yasuo`, `Zed`)**, **5 Bot vòng ngoài** và **Lính** (vẫn giữ fallback vector nếu ảnh chưa tải xong).
+- [ ] **13.3. Sản xuất & Tích hợp Sprite Sheet đồng bộ (Nano Pro + `align_spritesheet.py`):**
+  - Đợt 1: **`Lux`** (Player & Bot), **`Yasuo`**, **`Zed`**, **`Minion Cận Chiến / Đánh Xa`**.
+  - Đợt 2: **`Morgana`**, **`Blitzcrank`**, **`Thresh`**, **`Nidalee`**.
+
+---
+
+## Phase 14: Mở Rộng Nội Dung Gameplay & Luyện Phản Xạ Chuyên Sâu *(Tương lai)*
+
+- [ ] **14.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
   - Thêm **Ahri** (*Q Quả Cầu Ma Thuật 1 HP đi-về, W 1 HP, E Hôn Gió 1 HP + Khống chế, R Phi Hồ 3 lần lướt 1 HP*), **Yasuo** (*Q Bão Kiếm, W Tường Gió chặn đạn của 5 tướng vòng ngoài*) và **Zed** (*W Phân Thân + Q Phi Tiêu*).
-- [ ] **11.2. Mở rộng 5+ Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
+- [ ] **14.2. Mở rộng Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
   - Thêm **Pyke** (*Q Đâm Lao Kéo*), **Xerath** (*Q Xung Kích Năng Lượng xuyên xa có tia cảnh báo*) và **Vel'Koz** (*Q Phân Hạch Plasma tách góc 90°*), tự động áp dụng cơ chế ẩn thân khi đi vào `BUSH_ZONES`.
-- [ ] **11.3. Chế độ Luyện Phản Xạ Đặc Biệt & Phân Tích Dữ Liệu:**
+- [ ] **14.3. Chế độ Luyện Phản Xạ Đặc Biệt & Phân Tích Dữ Liệu:**
   - **Flash-Only Drill:** Khóa chuột phải di chuyển, luyện phản xạ Tốc Biến (`D`/`F`) né chiêu tốc độ cao.
   - **Dodge Heatmap & Telemetry:** Thống kê xu hướng lách trái/phải, thời gian phản xạ trung bình (ms) sau khi hoàn thành ván đấu ở `#gameover-modal`.

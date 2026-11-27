@@ -123,8 +123,9 @@ export class HealthBarRenderer {
 
     static renderPerimeterHeader(ctx, caster) {
         const isCasting = caster.castLockTimer > 0;
+        const offsetY = caster.config?.spriteConfig?.barOffsetY || -78;
         ctx.save();
-        ctx.translate(caster.x, caster.y - 78);
+        ctx.translate(caster.x, caster.y + offsetY);
 
         drawCircularPortrait(ctx, caster.portraitUrl, -32, 0, 10, isCasting ? '#ffbe0b' : '#ff2a55', 1.5);
 

@@ -37,39 +37,22 @@ function resolveAnimationState(entity, elapsedTime, spriteCfg) {
     const anims = spriteCfg.animations || DEFAULT_ANIMS;
     if (entity.castLockTimer > 0) {
         const seq = entity.castSlot === 'R' ? (anims.ult || DEFAULT_ANIMS.ult) : (anims.cast || DEFAULT_ANIMS.cast);
-        const prog = Math.max(0, Math.min(0.999, 1 - entity.castLockTimer / Math.max(0.01, entity.castTotalTime)));
-        const pos = prog * (seq.length - 0.15);
-        const idx = Math.floor(pos);
-        return {
-            frameA: seq[idx],
-            frameB: seq[Math.min(seq.length - 1, idx + 1)],
-            frac: pos - idx,
-            stateKind: entity.castSlot === 'R' ? 'ult' : 'cast'
-        };
+        const prog = Math.max(0, Math.min(0.999, 1 - entity.castLockTimer / Math.max(0.01, entity.castTotalTime || 0.25)));
+        const idx = Math.min(seq.length - 1, Math.floor(prog * seq.length));
+        return { frame: seq[idx], stateKind: entity.castSlot === 'R' ? 'ult' : 'cast' };
     }
 
-    if (entity.isMoving) {
+    if (entity.isMoving || entity.isMinion) {
         const seq = anims.walk || DEFAULT_ANIMS.walk;
-        const pos = ((entity.walkCycle / (Math.PI * 2)) * seq.length) % seq.length;
+        const cycle = Number.isFinite(entity.walkCycle) ? entity.walkCycle : elapsedTime * 6;
+        const pos = ((cycle / (Math.PI * 2)) * seq.length) % seq.length;
         const safePos = pos < 0 ? pos + seq.length : pos;
-        const idx = Math.floor(safePos) % seq.length;
-        return {
-            frameA: seq[idx],
-            frameB: seq[(idx + 1) % seq.length],
-            frac: safePos - Math.floor(safePos),
-            stateKind: 'walk'
-        };
+        return { frame: seq[Math.floor(safePos) % seq.length], stateKind: 'walk' };
     }
 
     const seq = anims.idle || DEFAULT_ANIMS.idle;
-    const pos = (elapsedTime * 3.8) % seq.length;
-    const idx = Math.floor(pos) % seq.length;
-    return {
-        frameA: seq[idx],
-        frameB: seq[(idx + 1) % seq.length],
-        frac: pos - Math.floor(pos),
-        stateKind: 'idle'
-    };
+    const idx = Math.floor(elapsedTime * 4.2) % seq.length;
+    return { frame: seq[idx], stateKind: 'idle' };
 }
 
 function getCellRect(frameIndex, spriteCfg) {
@@ -125,7 +108,7 @@ export const SpriteCharacterRenderer = {
         const activeUrl = useSheet ? spriteCfg.sheetUrl : spriteCfg.url;
         const anim = useSheet ? resolveAnimationState(entity, elapsedTime, spriteCfg) : null;
         const rectA = useSheet
-            ? getCellRect(anim.frameA, spriteCfg)
+            ? getCellRect(anim.frame, spriteCfg)
             : (spriteCfg.crop || { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight });
 
         const drawH = spriteCfg.drawHeight || 112;
@@ -137,12 +120,13 @@ export const SpriteCharacterRenderer = {
         const stride = entity.isMoving ? Math.sin(entity.walkCycle) : 0;
         const tilt = entity.castLockTimer > 0
             ? 0
-            : entity.isMoving ? stride * 0.045 : Math.sin(elapsedTime * 2.2) * 0.01;
+            : entity.isMoving ? stride * 0.032 : Math.sin(elapsedTime * 2.2) * 0.008;
         const breatheY = entity.isMoving
-            ? 1 - Math.abs(stride) * 0.03
-            : 1 + Math.sin(elapsedTime * 3.4) * 0.012;
+            ? 1 - Math.abs(stride) * 0.02
+            : 1 + Math.sin(elapsedTime * 3.2) * 0.01;
 
         ctx.save();
+        ctx.imageSmoothingEnabled = !spriteCfg.pixelArt;
         if (useSheet && anim.stateKind === 'cast' && entity.castSlot === 'E') {
             ctx.save();
             ctx.globalAlpha = 0.28;
@@ -163,18 +147,8 @@ export const SpriteCharacterRenderer = {
             const syA = mask ? 0 : rectA.sy;
             ctx.drawImage(srcA, sxA, syA, rectA.sw, rectA.sh, -ax, -ay, drawW, drawH);
         } else {
+            // Crisp single-frame draw on foot-aligned sheets (eliminates crossfade ghost blur)
             ctx.drawImage(img, rectA.sx, rectA.sy, rectA.sw, rectA.sh, -ax, -ay, drawW, drawH);
-
-            // Eased sub-frame crossfade overlay on transition tail for fluid 60-144 FPS motion
-            if (useSheet && anim.frameB !== anim.frameA && anim.frac > 0.62) {
-                const t = (anim.frac - 0.62) / 0.38;
-                const blend = t * t * (3 - 2 * t) * 0.72;
-                const rectB = getCellRect(anim.frameB, spriteCfg);
-                ctx.save();
-                ctx.globalAlpha = blend;
-                ctx.drawImage(img, rectB.sx, rectB.sy, rectB.sw, rectB.sh, -ax, -ay, drawW, drawH);
-                ctx.restore();
-            }
         }
 
         if (useSingle && spriteCfg.gauntletOffset) {

@@ -8,6 +8,7 @@ import {
   getPassiveIcon,
   getSplashArt,
 } from '../config/ddragon.js';
+import { createChampionSpriteConfig } from './sprites.data.js';
 
 export const CHAMPIONS = Object.freeze({
   ezreal: {
@@ -62,6 +63,7 @@ export const CHAMPIONS = Object.freeze({
     title: 'Tiểu Thư Ánh Sáng',
     portraitUrl: getChampIcon('Lux'),
     splashUrl: getSplashArt('Lux', 0),
+    spriteConfig: createChampionSpriteConfig('./src/assets/character/lux_sheet.png'),
     passiveName: 'Chói Lòa',
     passiveIconUrl: getPassiveIcon('LuxIlluminatingFraulein.png'),
     passiveDesc: 'Kỹ năng đánh dấu mục tiêu, đòn đánh kế tiếp kích nổ +1 HP.',
@@ -88,11 +90,13 @@ export const LANE_TARGET_VARIANTS = Object.freeze({
     id: 'yasuo',
     name: 'Yasuo',
     portraitUrl: getChampIcon('Yasuo'),
+    spriteConfig: createChampionSpriteConfig('./src/assets/character/yasuo_sheet.png'),
   },
   zed: {
     id: 'zed',
     name: 'Zed',
     portraitUrl: getChampIcon('Zed'),
+    spriteConfig: createChampionSpriteConfig('./src/assets/character/zed_sheet.png'),
   },
 });
 

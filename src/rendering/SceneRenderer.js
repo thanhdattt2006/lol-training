@@ -71,7 +71,7 @@ export class SceneRenderer {
             if (item.kind === 'caster') {
                 renderPerimeterCaster(ctx, item.entity, elapsedTime);
             } else if (item.kind === 'minion') {
-                renderMinion(ctx, item.entity, showHitbox);
+                renderMinion(ctx, item.entity, showHitbox, elapsedTime);
             } else if (item.kind === 'player') {
                 renderChampion(ctx, item.entity, elapsedTime, { showHitbox, showAttackRange, isSpaceHighlighted, colorblindMode });
             } else {

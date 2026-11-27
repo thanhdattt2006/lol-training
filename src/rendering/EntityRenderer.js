@@ -4,6 +4,8 @@
  * Spacebar highlight, hitbox debug, W mark, barrier shield, and HP bars.
  */
 import { ISO_Y_SCALE } from '../config/constants.js';
+import { LANE_TARGET_VARIANTS } from '../data/champions.data.js';
+import { MINION_SPRITES } from '../data/sprites.data.js';
 import { drawChampionArt, drawMinionArt } from './champions/index.js';
 import { HealthBarRenderer } from './HealthBarRenderer.js';
 import { SpriteCharacterRenderer } from './SpriteCharacterRenderer.js';
@@ -56,16 +58,19 @@ export function renderPerimeterCaster(ctx, pc, elapsedTime) {
         ctx.restore();
     }
 
+    const pcSprite = pc.config?.spriteConfig || null;
     ctx.save();
-    ctx.translate(0, pc.isMoving ? Math.abs(Math.sin(pc.walkCycle)) * -4.5 : 0);
-    drawChampionArt(pc.champId, ctx, pc, elapsedTime);
+    ctx.translate(0, pcSprite ? 0 : (pc.isMoving ? Math.abs(Math.sin(pc.walkCycle)) * -4.5 : 0));
+    if (!SpriteCharacterRenderer.render(ctx, pc, elapsedTime, pcSprite)) {
+        drawChampionArt(pc.champId, ctx, pc, elapsedTime);
+    }
     ctx.restore();
     ctx.restore();
 
     HealthBarRenderer.renderPerimeterHeader(ctx, pc);
 }
 
-export function renderMinion(ctx, m, showHitbox) {
+export function renderMinion(ctx, m, showHitbox, elapsedTime = 0) {
     if (m.hp <= 0) return;
 
     ctx.save();
@@ -76,24 +81,21 @@ export function renderMinion(ctx, m, showHitbox) {
     ctx.fill();
 
     if (showHitbox) {
-        ctx.strokeStyle = '#ff9f1c';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.arc(0, 0, m.hitboxRadius, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawGroundEllipse(ctx, m.hitboxRadius, m.hitboxRadius, '#ff9f1c', null, 1.5, [4, 3]);
     }
 
+    const mSprite = MINION_SPRITES[m.type] || null;
     ctx.save();
-    ctx.translate(0, Math.sin(m.walkCycle) * -2.5);
-    drawMinionArt(ctx, m);
+    ctx.translate(0, mSprite ? 0 : Math.sin(m.walkCycle) * -2.5);
+    const drawnMinion = SpriteCharacterRenderer.render(ctx, m, elapsedTime, mSprite);
+    if (!drawnMinion) drawMinionArt(ctx, m);
     ctx.restore();
     ctx.restore();
 
+    const mBarY = drawnMinion && mSprite?.barOffsetY ? mSprite.barOffsetY : -50;
     HealthBarRenderer.renderUnitBar(ctx, {
         x: m.x,
-        y: m.y - 50,
+        y: m.y + mBarY,
         hp: m.hp,
         maxHp: m.maxHp,
         shield: 0,
@@ -146,10 +148,12 @@ export function renderChampion(ctx, champ, elapsedTime, { showHitbox, showAttack
         drawGroundEllipse(ctx, 38, 26, '#c77dff', 'rgba(157, 78, 221, 0.28)', 3, null, elapsedTime * 2);
     }
 
-    const spriteCfg = champ.isPlayer ? champ.config?.spriteConfig : null;
-    // Spritesheets already contain leg-lift & breathing poses; avoid double sub-pixel vertical jitter.
+    const spriteCfg = champ.isPlayer
+        ? champ.config?.spriteConfig
+        : LANE_TARGET_VARIANTS[champ.botVariant]?.spriteConfig || null;
+    // Foot-aligned spritesheets already encode stride/breathing; keep bob minimal to avoid sub-pixel blur.
     const bobY = spriteCfg
-        ? (champ.isMoving && champ.castLockTimer <= 0 ? Math.abs(Math.sin(champ.walkCycle)) * -1.5 : 0)
+        ? 0
         : (champ.isMoving ? Math.abs(Math.sin(champ.walkCycle)) * -5 : Math.sin(elapsedTime * 3.2) * -2);
     ctx.save();
     ctx.translate(0, bobY);

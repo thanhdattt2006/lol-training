@@ -7,6 +7,7 @@ import { getMinimapUrl } from '../config/ddragon.js';
 import { RANKS } from '../config/ranks.js';
 import { CHAMPIONS, LANE_TARGET_VARIANTS } from '../data/champions.data.js';
 import { SKILLS } from '../data/skills.data.js';
+import { MINION_SPRITES } from '../data/sprites.data.js';
 import { SUMMONER_SPELLS } from '../data/summoners.data.js';
 import { PERIMETER_CASTERS } from '../data/perimeterCasters.data.js';
 
@@ -79,7 +80,10 @@ export class AssetLoader {
             urls.push(champ.portraitUrl, champ.passiveIconUrl, champ.spriteConfig?.url, champ.spriteConfig?.sheetUrl);
         }
         for (const bot of Object.values(LANE_TARGET_VARIANTS)) {
-            urls.push(bot.portraitUrl);
+            urls.push(bot.portraitUrl, bot.spriteConfig?.url, bot.spriteConfig?.sheetUrl);
+        }
+        for (const mSprite of Object.values(MINION_SPRITES)) {
+            urls.push(mSprite.sheetUrl);
         }
         for (const skill of Object.values(SKILLS)) {
             urls.push(skill.iconUrl);
@@ -88,7 +92,7 @@ export class AssetLoader {
             urls.push(spell.iconUrl);
         }
         for (const caster of Object.values(PERIMETER_CASTERS)) {
-            urls.push(caster.portraitUrl);
+            urls.push(caster.portraitUrl, caster.spriteConfig?.sheetUrl);
         }
 
         for (const rank of RANKS) {

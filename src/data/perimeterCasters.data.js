@@ -5,6 +5,7 @@
  */
 
 import { getChampIcon } from '../config/ddragon.js';
+import { createChampionSpriteConfig } from './sprites.data.js';
 
 export const PERIMETER_CASTER_ORDER = Object.freeze([
     'lux',
@@ -19,6 +20,7 @@ export const PERIMETER_CASTERS = Object.freeze({
         id: 'lux',
         name: 'Lux',
         portraitUrl: getChampIcon('Lux'),
+        spriteConfig: createChampionSpriteConfig('./src/assets/character/lux_sheet.png', { drawHeight: 108, barOffsetY: -102 }),
         spells: [
             {
                 slot: 'Q',
@@ -69,6 +71,7 @@ export const PERIMETER_CASTERS = Object.freeze({
         id: 'morgana',
         name: 'Morgana',
         portraitUrl: getChampIcon('Morgana'),
+        spriteConfig: createChampionSpriteConfig('./src/assets/character/morgana_sheet.png', { drawHeight: 112, barOffsetY: -106 }),
         spells: [
             {
                 slot: 'Q',
@@ -92,6 +95,7 @@ export const PERIMETER_CASTERS = Object.freeze({
         id: 'blitzcrank',
         name: 'Blitzcrank',
         portraitUrl: getChampIcon('Blitzcrank'),
+        spriteConfig: createChampionSpriteConfig('./src/assets/character/blitzcrank_sheet.png', { drawHeight: 116, barOffsetY: -110 }),
         spells: [
             {
                 slot: 'Q',
@@ -115,6 +119,7 @@ export const PERIMETER_CASTERS = Object.freeze({
         id: 'thresh',
         name: 'Thresh',
         portraitUrl: getChampIcon('Thresh'),
+        spriteConfig: createChampionSpriteConfig('./src/assets/character/thresh_sheet.png', { drawHeight: 114, barOffsetY: -108 }),
         spells: [
             {
                 slot: 'Q',

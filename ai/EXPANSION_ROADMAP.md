@@ -182,14 +182,14 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 - Để spritesheet gen từ AI (**Nano Pro**) chạy **mượt thực sự không rung giật**, mọi sheet mới bắt buộc đi qua pipeline 4 bước: *Ảnh Reference chuẩn $\rightarrow$ Nano Pro gen lưới nền Chroma-key đồng nhất $\rightarrow$ Script Python tách nền + khử viền `defringe` $\rightarrow$ Auto Foot-Anchor Align (khóa chung trục chân `bottomY` + tâm `centerX` + chiều cao trên mọi frame)*.
 
 ### Checklist Triển Khai
-- [ ] **13.1. Tạo công cụ chuẩn hóa hậu kỳ [`tools/align_spritesheet.py`](../tools/align_spritesheet.py):**
-  - Tự động cắt lưới `4×4`, tách nền khử viền xanh/tím, căn chuẩn tuyệt đối vị trí chân & kích thước nhân vật giữa tất cả 16 ô, xuất PNG ARGB sạch và chạy chuẩn hóa lại `src/assets/character/ezreal_sheet.png`.
-- [ ] **13.2. Nâng cấp [`SpriteCharacterRenderer.js`](../src/rendering/SpriteCharacterRenderer.js) & [`EntityRenderer.js`](../src/rendering/EntityRenderer.js):**
-  - Loại bỏ mờ bóng ma (*ghost crossfade blending*) khi chuyển bước chạy để khung hình sắc nét ở 60–144 FPS sau khi đã căn chân chuẩn.
-  - Mở rộng `EntityRenderer` hỗ trợ `spriteConfig` cho cả **Player (`Ezreal`, `Lux`)**, **Tướng mục tiêu (`Yasuo`, `Zed`)**, **5 Bot vòng ngoài** và **Lính** (vẫn giữ fallback vector nếu ảnh chưa tải xong).
-- [ ] **13.3. Sản xuất & Tích hợp Sprite Sheet đồng bộ (Nano Pro + `align_spritesheet.py`):**
-  - Đợt 1: **`Lux`** (Player & Bot), **`Yasuo`**, **`Zed`**, **`Minion Cận Chiến / Đánh Xa`**.
-  - Đợt 2: **`Morgana`**, **`Blitzcrank`**, **`Thresh`**, **`Nidalee`**.
+- [x] **13.1. Tạo công cụ chuẩn hóa hậu kỳ [`tools/align_spritesheet.py`](../tools/align_spritesheet.py):**
+  - Đã xây dựng script Python + Pillow tự động cắt lưới (`4×4` / `2×2`), tách nền chroma-key (`green`/`magenta`/`white`/`auto`) bằng border flood-fill + khử viền `defringe` 2 lớp + lọc nhiễu, căn chuẩn tuyệt đối vị trí chân (`post_foot_drift=0px`) và tâm thân dưới, hỗ trợ `--pixel-art`, đồng thời chuẩn hóa lại `src/assets/character/ezreal_sheet.png`.
+- [x] **13.2. Nâng cấp [`SpriteCharacterRenderer.js`](../src/rendering/SpriteCharacterRenderer.js), [`EntityRenderer.js`](../src/rendering/EntityRenderer.js), [`HealthBarRenderer.js`](../src/rendering/HealthBarRenderer.js) & [`AssetLoader.js`](../src/core/AssetLoader.js):**
+  - Đã gỡ bỏ mờ bóng ma (*ghost crossfade blending*) khi chuyển bước chạy để khung hình sắc nét ở 60–144 FPS, thêm tùy chọn `pixelArt` (`imageSmoothingEnabled`) và tạo factory chung [`src/data/sprites.data.js`](../src/data/sprites.data.js).
+  - Đã mở rộng `EntityRenderer` và `AssetLoader` hỗ trợ `spriteConfig` cho **Player (`Ezreal`, `Lux`)**, **Tướng mục tiêu (`Yasuo`, `Zed`)**, **Bot vòng ngoài** và **Lính (`melee`, `caster`)**, đồng bộ chiều cao header trên đầu tướng (vẫn giữ fallback vector nếu thiếu ảnh).
+- [x] **13.3. Sản xuất & Tích hợp Sprite Sheet đồng bộ (AI Image Generator + `align_spritesheet.py`):**
+  - Đợt 1 *(hoàn tất 5/5)*: **`Lux`**, **`Yasuo`**, **`Zed`**, **`Minion Cận Chiến`**, **`Minion Đánh Xa`** — tất cả đã căn chân `0px` drift & tích hợp.
+  - Đợt 2 *(hoàn tất 3/4)*: **`Morgana`**, **`Blitzcrank`**, **`Thresh`** đã căn chân `0px` drift & tích hợp; riêng **`Nidalee`** tạm giữ fallback vector [`drawNidalee.js`](../src/rendering/champions/drawNidalee.js) do công cụ tạo ảnh chạm hạn mức quota HTTP 429 (chỉ cần chạy lại `align_spritesheet.py` khi có ảnh để ghép vào).
 
 ---
 

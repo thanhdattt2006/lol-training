@@ -167,11 +167,11 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
    - **Thanh đáy (không có Bảng Ngọc & Chat):** Nút **`KHÓA TƯỚNG` (`LOCK IN`)** nổi bật chính giữa kèm **2 ô vuông Phép Bổ Trợ `D` & `F` + `⇄`** bấm mở popover chọn tự do cả 5 phép (`Tốc Biến`, `Tốc Hành`, `Hồi Máu`, `Lá Chắn`, `Thanh Tẩy`).
 
 ### Checklist Triển Khai
-- [ ] **12.1. Tạo hệ thống CSS League Client ([`src/styles/lol-client.css`](../src/styles/lol-client.css)):**
-  - Thay thế `draft-lobby.css` bằng `lol-client.css` (nhúng trong `main.css`), dựng chuẩn màu LCU (`#010a13`, `#091428`, `#c8aa6d`, `#0ac8b9`, `#f0e6d2`) cho cả `#mode-select-screen` (khớp `choose_mode.png`) và `#champ-select-screen` (khớp `choose_champion.png`).
-- [ ] **12.2. Xây dựng luồng chuyển màn hình trong [`index.html`](../index.html) & [`LobbyController.js`](../src/ui/LobbyController.js):**
-  - Màn 1 (`#mode-select-screen`) chọn 1 trong 3 chế độ → bấm `XÁC NHẬN` → chuyển sang Màn 2 (`#champ-select-screen`) → bấm `KHÓA TƯỚNG` → vào trận; hỗ trợ nút `‹ Đổi Chế Độ` quay lại Màn 1 và đóng popover D/F sạch sẽ.
-  - Giữ toàn bộ chỉnh `Kiểu Con Trỏ` & `Độ Nhạy Chuột` tập trung duy nhất trong `#settings-modal` (đồng bộ `SettingsModalController.js` không còn `start-cursor-sens` trùng lặp).
+- [x] **12.1. Tạo hệ thống CSS League Client ([`src/styles/lol-client.css`](../src/styles/lol-client.css)):**
+  - Đã thay thế `draft-lobby.css` bằng `lol-client.css` (nhúng trong `main.css`), dựng chuẩn màu LCU (`#010a13`, `#091428`, `#c8aa6d`, `#0ac8b9`, `#f0e6d2`) cho cả `#mode-select-screen` (khớp `choose_mode.png`) và `#champ-select-screen` (khớp `choose_champion.png`).
+- [x] **12.2. Xây dựng luồng chuyển màn hình trong [`index.html`](../index.html) & [`LobbyController.js`](../src/ui/LobbyController.js):**
+  - Đã dựng Màn 1 (`#mode-select-screen`) chọn 1 trong 3 chế độ → bấm `XÁC NHẬN` → chuyển sang Màn 2 (`#champ-select-screen`) với Splash Art động, 1 dòng Player cận mặt DataDragon, 2 ô vuông Ezreal/Lux, thanh D/F tự do → bấm `KHÓA TƯỚNG` → vào trận; hỗ trợ nút `‹ Đổi Chế Độ` quay lại Màn 1 và đóng popover D/F sạch sẽ.
+  - Đã đưa toàn bộ chỉnh `Kiểu Con Trỏ` & `Độ Nhạy Chuột` tập trung duy nhất trong `#settings-modal` (xóa `start-cursor-sens` trùng lặp khỏi `SettingsModalController.js`).
 
 ---
 

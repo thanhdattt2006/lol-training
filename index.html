@@ -177,131 +177,154 @@
     </div>
 
     <!-- ======================================================================
-         8. MÀN HÌNH CHỌN TƯỚNG DRAFT UI (Theo sample choose_champion.png)
-         Chỉ có Ezreal & Lux • 1 dòng Player • Không bảng ngọc • D/F chọn tự do
+         8. LUỒNG 2 MÀN HÌNH LEAGUE CLIENT (choose_mode.png -> choose_champion.png)
+         Màn 1: Chọn Chế Độ (3 huy hiệu) -> Màn 2: Chọn Tướng (1 Player, Ezreal/Lux, D/F)
          ====================================================================== -->
-    <div id="start-modal" class="hex-modal-backdrop hud-interactive">
-        <div class="hex-modal-panel draft-lobby-panel">
-            <!-- Header bar: Chế độ luyện tập + Banner trạng thái + Nút Cài Đặt -->
-            <header class="draft-top-bar">
-                <div class="draft-mode-tabs">
-                    <div class="mode-card" data-mode="dodge" title="Chỉ né chiêu địch • Mở khóa E &amp; D/F">
-                        <h3>1. Né Chiêu</h3>
-                    </div>
-                    <div class="mode-card" data-mode="skill" title="Tập bắn Tướng 5 HP &amp; Lính 3–4 HP">
-                        <h3>2. Xài Skill</h3>
-                    </div>
-                    <div class="mode-card selected" data-mode="both" title="Né chiêu + Dọn lính + Hạ Tướng">
-                        <h3>3. Thực Chiến</h3>
-                    </div>
+    <div id="start-modal" class="hex-modal-backdrop lcu-client-shell hud-interactive">
+        <!-- SVG Gradient dùng chung cho Huy hiệu Chế độ đang chọn -->
+        <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
+            <defs>
+                <linearGradient id="lcuCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3bf0e4" />
+                    <stop offset="55%" stop-color="#0a8fb0" />
+                    <stop offset="100%" stop-color="#053852" />
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <!-- MÀN HÌNH 1: CHỌN CHẾ ĐỘ (Khớp sample choose_mode.png) -->
+        <section id="mode-select-screen" class="lcu-screen">
+            <header class="lcu-top-nav">
+                <div class="lcu-nav-tabs">
+                    <span class="lcu-nav-tab active">Luyện Tập</span>
+                </div>
+                <button id="btn-open-settings-mode" type="button" class="lol-flat-btn btn-open-settings-lobby">⚙ Cài Đặt</button>
+            </header>
+
+            <div class="lcu-mode-body">
+                <div class="lcu-mode-grid">
+                    <!-- Chế độ 1: Tập Né Chiêu -->
+                    <button type="button" class="lcu-mode-col mode-card" data-mode="dodge">
+                        <div class="lcu-mode-emblem">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <polygon class="lcu-emblem-fill lcu-emblem-stroke" points="50,8 88,28 80,74 50,92 20,74 12,28" stroke-width="3.5" />
+                                <polygon class="lcu-emblem-stroke" points="50,18 76,33 70,68 50,80 30,68 24,33" stroke-width="2" />
+                                <path class="lcu-emblem-stroke" d="M35 52 L50 36 L65 52 L50 66 Z" stroke-width="2.5" />
+                            </svg>
+                        </div>
+                        <span class="lcu-mode-sub">1V5 PHẢN XẠ</span>
+                        <span class="lcu-mode-title">Tập Né Chiêu</span>
+                    </button>
+
+                    <!-- Chế độ 2: Tập Xài Skill -->
+                    <button type="button" class="lcu-mode-col mode-card" data-mode="skill">
+                        <div class="lcu-mode-emblem">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <polygon class="lcu-emblem-fill lcu-emblem-stroke" points="58,10 90,10 90,42 42,90 10,90 10,58" stroke-width="3.5" />
+                                <polygon class="lcu-emblem-stroke" points="60,20 80,20 80,40 40,80 20,80 20,60" stroke-width="2" />
+                                <line class="lcu-emblem-stroke" x1="28" y1="72" x2="72" y2="28" stroke-width="2.5" />
+                            </svg>
+                        </div>
+                        <span class="lcu-mode-sub">1 LÍNH • 1 TƯỚNG</span>
+                        <span class="lcu-mode-title">Tập Xài Skill</span>
+                    </button>
+
+                    <!-- Chế độ 3: Thực Chiến Mid (Mặc định) -->
+                    <button type="button" class="lcu-mode-col mode-card selected" data-mode="both">
+                        <div class="lcu-mode-emblem">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <rect class="lcu-emblem-fill lcu-emblem-stroke" x="14" y="14" width="72" height="72" rx="10" stroke-width="3.5" />
+                                <rect class="lcu-emblem-stroke" x="23" y="23" width="54" height="54" rx="5" stroke-width="2" />
+                                <line class="lcu-emblem-stroke" x1="25" y1="75" x2="75" y2="25" stroke-width="3.5" />
+                            </svg>
+                        </div>
+                        <span class="lcu-mode-sub">ĐƯỜNG GIỮA</span>
+                        <span class="lcu-mode-title">Thực Chiến Mid</span>
+                    </button>
                 </div>
 
-                <div class="draft-banner">
-                    <div class="draft-banner-title">Chọn Tướng Đường Giữa</div>
-                    <div class="draft-banner-rule"></div>
+                <div class="lcu-mode-details">
+                    <p id="mode-desc-text" class="lcu-mode-desc"></p>
+                    <div id="mode-rules-list" class="lcu-mode-rules"></div>
+                </div>
+            </div>
+
+            <footer class="lcu-confirm-bar">
+                <div class="lcu-action-shell">
+                    <span class="lcu-action-circle">›</span>
+                    <button id="btn-confirm-mode" type="button" class="lcu-confirm-btn">Xác Nhận</button>
+                </div>
+            </footer>
+        </section>
+
+        <!-- MÀN HÌNH 2: CHỌN TƯỚNG (Khớp sample choose_champion.png — Sạch tính năng thừa) -->
+        <section id="champ-select-screen" class="lcu-screen hidden">
+            <div id="champ-select-bg" class="lcu-splash-bg"></div>
+            <div class="lcu-splash-vignette"></div>
+
+            <header class="lcu-champ-header">
+                <div class="lcu-champ-left-nav">
+                    <button id="btn-back-mode" type="button" class="lol-flat-btn">‹ Đổi Chế Độ</button>
+                    <span id="champ-select-mode-badge" class="lcu-mode-chip">Thực Chiến Mid</span>
                 </div>
 
-                <div class="draft-top-actions">
-                    <button id="btn-open-settings-start" class="lol-flat-btn">⚙ Cài Đặt</button>
+                <div class="lcu-champ-banner">
+                    <div class="lcu-champ-title">Chọn Tướng Đường Giữa</div>
+                    <div class="lcu-champ-bar"></div>
+                </div>
+
+                <div class="lcu-champ-right-nav">
+                    <button id="btn-open-settings-start" type="button" class="lol-flat-btn btn-open-settings-lobby">⚙ Cài Đặt</button>
                 </div>
             </header>
 
-            <!-- Thân màn hình: Cột Trái (1 dòng Player) | Vòng tròn Tướng (Ezreal & Lux) | Cột Phải -->
-            <div class="draft-stage">
-                <!-- CỘT TRÁI: CHỈ 1 DÒNG PLAYER DUY NHẤT -->
-                <aside class="draft-side-col">
-                    <div class="draft-player-card">
-                        <div class="draft-player-ring">
-                            <img id="draft-player-avatar" src="./src/assets/character/ezreal.png" alt="Player" />
+            <div class="lcu-champ-stage">
+                <!-- Cột Trái: Duy nhất 1 dòng Player (Chân dung cận mặt DataDragon) -->
+                <aside class="lcu-player-col">
+                    <div class="lcu-player-slot">
+                        <div class="lcu-player-avatar-ring">
+                            <img id="draft-player-avatar" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Ezreal.png" alt="Player" />
                         </div>
-                        <div class="draft-player-meta">
-                            <span class="draft-player-role">ĐANG CHỌN • MID</span>
-                            <span id="draft-player-name" class="draft-player-name">Ezreal</span>
-                            <span id="draft-player-title" class="draft-player-status">■■■■■ 5 HP • Nhà Thám Hiểm</span>
+                        <div class="lcu-player-info">
+                            <span class="lcu-player-pick-label">Đang Chọn • MID</span>
+                            <span id="draft-player-name" class="lcu-player-champ-name">Ezreal</span>
+                            <span id="draft-player-title" class="lcu-player-champ-sub">Nhà Thám Hiểm • 5 HP</span>
                         </div>
-                    </div>
-
-                    <div class="draft-side-panel">
-                        <div class="draft-side-heading">Bộ Chiêu Thức</div>
-                        <div id="draft-skill-list" class="draft-skill-list"></div>
                     </div>
                 </aside>
 
-                <!-- TRUNG TÂM: VÒNG TRÒN CHỌN TƯỚNG (CHỈ EZREAL VÀ LUX) -->
-                <main class="draft-circle-arena">
-                    <div class="draft-dial-caption">Kho Tướng Khả Dụng (2 Tướng)</div>
-                    <div class="draft-champ-pair">
-                        <div class="champ-select-card active" data-champ="ezreal">
-                            <div class="champ-card-top">
-                                <img src="./src/assets/character/ezreal.png" alt="Ezreal" />
-                                <div>
-                                    <div class="champ-card-name">Ezreal</div>
-                                    <div class="champ-card-hp">■■■■■ 5 HP</div>
-                                </div>
-                            </div>
-                            <div class="champ-skill-pips">
-                                <span class="skill-mini-tag">Q <b>1HP</b></span>
-                                <span class="skill-mini-tag">W <b>+1HP</b></span>
-                                <span class="skill-mini-tag">E <b>1HP</b></span>
-                                <span class="skill-mini-tag">R <b>2HP</b></span>
-                            </div>
-                        </div>
+                <!-- Trung Tâm: Vòng tròn Hextech đồng tâm chỉ có Ezreal & Lux + Khóa Tướng -->
+                <main class="lcu-dial-stage">
+                    <div class="lcu-dial-ticks"></div>
+                    <div class="lcu-dial-ring"></div>
 
-                        <div class="champ-select-card" data-champ="lux">
-                            <div class="champ-card-top">
+                    <div class="lcu-champ-grid">
+                        <button type="button" class="lcu-champ-tile champ-select-card active" data-champ="ezreal" title="Ezreal (5 HP) — Q: 1HP | W: +1HP | E: 1HP | R: 2HP">
+                            <div class="lcu-champ-portrait-frame">
+                                <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Ezreal.png" alt="Ezreal" />
+                            </div>
+                            <span class="lcu-champ-tile-name">Ezreal</span>
+                        </button>
+
+                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="lux" title="Lux (5 HP) — Q: 1HP | W: +1 Giáp | E: 1HP | R: 2HP">
+                            <div class="lcu-champ-portrait-frame">
                                 <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Lux.png" alt="Lux" />
-                                <div>
-                                    <div class="champ-card-name">Lux</div>
-                                    <div class="champ-card-hp">■■■■■ 5 HP</div>
-                                </div>
                             </div>
-                            <div class="champ-skill-pips">
-                                <span class="skill-mini-tag">Q <b>1HP</b></span>
-                                <span class="skill-mini-tag">W <b>+1Giáp</b></span>
-                                <span class="skill-mini-tag">E <b>1HP</b></span>
-                                <span class="skill-mini-tag">R <b>2HP</b></span>
-                            </div>
-                        </div>
+                            <span class="lcu-champ-tile-name">Lux</span>
+                        </button>
+                    </div>
+
+                    <div class="lcu-lockin-wrap">
+                        <button id="btn-start-game" type="button" class="lcu-lockin-btn">Khóa Tướng</button>
                     </div>
                 </main>
 
-                <!-- CỘT PHẢI: CON TRỎ & ĐỘ NHẠY NHANH -->
-                <aside class="draft-side-col">
-                    <div class="draft-side-panel">
-                        <div class="draft-side-heading">Kiểu Con Trỏ Game</div>
-                        <div class="cursor-choices-row">
-                            <div class="cursor-choice-card active" data-cursor="modern">
-                                <img class="cursor-preview-icon" src="./src/assets/common/new_cursor.png" alt="Trỏ Mới" />
-                                <span class="cursor-choice-name">Trỏ Mới</span>
-                            </div>
-                            <div class="cursor-choice-card" data-cursor="legacy">
-                                <img class="cursor-preview-icon" src="./src/assets/common/old_cursor.png" alt="Cổ Điển" />
-                                <span class="cursor-choice-name">Cổ Điển</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="draft-side-panel">
-                        <div class="setting-row-top" style="margin-bottom: 2px;">
-                            <span>Độ Nhạy Chuột</span>
-                            <span id="val-start-sens" class="setting-val-tag">1.00x</span>
-                        </div>
-                        <input id="start-cursor-sens" type="range" min="0.4" max="2.2" step="0.05" value="1.0" />
-                    </div>
-
-                    <div class="draft-side-panel">
-                        <div class="draft-side-heading">Mục Tiêu &amp; Nguy Hiểm</div>
-                        <span style="font-size: 11.5px; color: #9fc0d4; line-height: 1.4;">
-                            • Lane: Yasuo / Zed + Lính (3–4 HP)<br />
-                            • Rìa sông: Lux, Morgana, Blitz, Thresh, Nidalee
-                        </span>
-                    </div>
-                </aside>
+                <aside aria-hidden="true"></aside>
             </div>
 
-            <!-- ĐÁY MÀN HÌNH: CHỌN PHÉP BỔ TRỢ D & F TỰ DO + NÚT KHÓA TƯỚNG (KHÔNG BẢNG NGỌC) -->
-            <footer class="draft-bottom-dock">
-                <div class="draft-summoner-dock">
+            <!-- Thanh Đáy: Chọn tự do D & F (5 phép gồm Thanh Tẩy), không Bảng Ngọc -->
+            <footer class="lcu-champ-bottom">
+                <div class="lcu-summoner-dock">
                     <button id="btn-pick-d" type="button" class="summoner-slot-btn" title="Bấm để chọn Phép Bổ Trợ D">
                         <div class="summoner-slot-icon-wrap">
                             <img id="img-pick-d" src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/spell/SummonerFlash.png" alt="Phép D" />
@@ -326,16 +349,13 @@
                         </div>
                     </button>
 
-                    <!-- Popover 5 phép bổ trợ (gồm Thanh Tẩy) bật khi click D hoặc F -->
                     <div id="summoner-popover" class="summoner-popover hidden">
                         <div id="summoner-popover-title" class="summoner-popover-title">Chọn Phép Bổ Trợ</div>
                         <div id="summoner-popover-grid" class="summoner-popover-grid"></div>
                     </div>
                 </div>
-
-                <button id="btn-start-game" class="lol-flat-btn gold draft-lockin-btn">⚔ KHÓA TƯỚNG • VÀO TRẬN</button>
             </footer>
-        </div>
+        </section>
     </div>
 
     <!-- ======================================================================

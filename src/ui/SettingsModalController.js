@@ -7,7 +7,6 @@ import { settingsStore } from '../config/settingsStore.js';
 import { HotkeysTabController } from './HotkeysTabController.js';
 
 export const RANGE_CONTROLS = Object.freeze([
-    { id: 'start-cursor-sens', valId: 'val-start-sens', key: 'cursorSensitivity', fmt: (v) => `${Number(v).toFixed(2)}x` },
     { id: 'set-cursor-sens', valId: 'val-cursor-sens', key: 'cursorSensitivity', fmt: (v) => `${Number(v).toFixed(2)}x` },
     { id: 'set-cursor-scale', valId: 'val-cursor-scale', key: 'cursorScale', fmt: (v) => `${Math.round(v * 100)}%` },
     { id: 'set-brightness', valId: 'val-brightness', key: 'brightness', fmt: (v) => `${Math.round((v ?? 1) * 100)}%` },
@@ -85,7 +84,9 @@ export class SettingsModalController {
         });
 
         document.getElementById('btn-open-settings-top')?.addEventListener('click', () => this.toggle());
-        document.getElementById('btn-open-settings-start')?.addEventListener('click', () => this.toggle());
+        document.querySelectorAll('.btn-open-settings-lobby').forEach((btn) => {
+            btn.addEventListener('click', () => this.toggle());
+        });
         document.getElementById('btn-reset-settings')?.addEventListener('click', () => settingsStore.reset());
         document.getElementById('btn-options-okay')?.addEventListener('click', () => this.confirmAndClose());
         document.getElementById('btn-options-cancel')?.addEventListener('click', () => this.cancelAndClose());

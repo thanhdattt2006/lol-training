@@ -1,11 +1,11 @@
 /**
- * Controls Start Lobby (mode, champion, D/F summoners, difficulty, cursor style)
- * and Gameover summary modal, delegating settings controls to SettingsModalController.
+ * Controls the 2-screen LoL Client Lobby (Mode Select -> Champion Select with Splash Art
+ * & D/F free picker) and Gameover summary modal, delegating Options to SettingsModalController.
  */
 import { getRankByScore } from '../config/ranks.js';
 import { settingsStore } from '../config/settingsStore.js';
 import { getChampionConfig } from '../data/champions.data.js';
-import { getSkillConfig } from '../data/skills.data.js';
+import { getModeConfig } from '../data/modes.data.js';
 import { DraftSummonerPicker } from './DraftSummonerPicker.js';
 import { SettingsModalController } from './SettingsModalController.js';
 
@@ -36,29 +36,28 @@ export class LobbyController {
         });
         this.summonerPicker = new DraftSummonerPicker();
         this.selectedModeId = 'both';
+        this.activeScreen = 'mode';
         this.dom = null;
         this._unsubSettings = null;
     }
 
     init() {
         if (typeof document === 'undefined') return;
-        this.dom = {
-            startModal: document.getElementById('start-modal'),
-            gameoverModal: document.getElementById('gameover-modal'),
-            goRankIcon: document.getElementById('go-rank-icon'),
-            goRankName: document.getElementById('go-rank-name'),
-            goScore: document.getElementById('go-score'),
-            goTime: document.getElementById('go-time'),
-            goDodges: document.getElementById('go-dodges'),
-            goKills: document.getElementById('go-kills'),
-            goAccuracy: document.getElementById('go-accuracy'),
-            goApm: document.getElementById('go-apm')
+        const ids = {
+            startModal: 'start-modal', modeScreen: 'mode-select-screen', champScreen: 'champ-select-screen',
+            modeDesc: 'mode-desc-text', modeRules: 'mode-rules-list', champModeBadge: 'champ-select-mode-badge',
+            champSplashBg: 'champ-select-bg', gameoverModal: 'gameover-modal', goRankIcon: 'go-rank-icon',
+            goRankName: 'go-rank-name', goScore: 'go-score', goTime: 'go-time', goDodges: 'go-dodges',
+            goKills: 'go-kills', goAccuracy: 'go-accuracy', goApm: 'go-apm'
         };
+        this.dom = Object.fromEntries(Object.entries(ids).map(([k, id]) => [k, document.getElementById(id)]));
 
         this.settingsModal.init();
         this.summonerPicker.init();
         this.bindEvents();
         this._unsubSettings = settingsStore.subscribe((s) => this.syncSettingsToUI(s));
+        this.syncModeSelection(this.selectedModeId);
+        this.showModeSelect();
         this.syncSettingsToUI(settingsStore.get());
     }
 
@@ -77,12 +76,15 @@ export class LobbyController {
         });
 
         document.querySelectorAll('.mode-card').forEach((card) => {
-            card.addEventListener('click', () => {
-                document.querySelectorAll('.mode-card').forEach((c) => c.classList.remove('selected'));
-                card.classList.add('selected');
-                this.selectedModeId = card.dataset.mode || 'both';
+            card.addEventListener('click', () => this.syncModeSelection(card.dataset.mode || 'both'));
+            card.addEventListener('dblclick', () => {
+                this.syncModeSelection(card.dataset.mode || 'both');
+                this.showChampSelect();
             });
         });
+
+        document.getElementById('btn-confirm-mode')?.addEventListener('click', () => this.showChampSelect());
+        document.getElementById('btn-back-mode')?.addEventListener('click', () => this.showModeSelect());
 
         document.querySelectorAll('.champ-select-card').forEach((card) => {
             card.addEventListener('click', () => {
@@ -97,8 +99,6 @@ export class LobbyController {
         });
 
         document.getElementById('btn-start-game')?.addEventListener('click', () => {
-            const activeCard = document.querySelector('.mode-card.selected');
-            this.selectedModeId = activeCard?.dataset.mode || this.selectedModeId;
             this.onStartMatch?.(this.selectedModeId);
         });
         document.getElementById('btn-retry-game')?.addEventListener('click', () => this.onStartMatch?.(this.selectedModeId));
@@ -111,23 +111,45 @@ export class LobbyController {
         document.getElementById('btn-gameover-menu')?.addEventListener('click', backToLobby);
     }
 
+    syncModeSelection(modeId) {
+        const cfg = getModeConfig(modeId);
+        this.selectedModeId = cfg.id;
+        document.querySelectorAll('.mode-card').forEach((c) => c.classList.toggle('selected', c.dataset.mode === cfg.id));
+        if (this.dom?.modeDesc) this.dom.modeDesc.textContent = cfg.description || cfg.summary;
+        if (this.dom?.modeRules) {
+            this.dom.modeRules.innerHTML = (cfg.rules || [])
+                .map((r) => `<div class="lcu-rule-row"><span class="lcu-diamond"></span><span>${r}</span></div>`)
+                .join('');
+        }
+        if (this.dom?.champModeBadge) this.dom.champModeBadge.textContent = cfg.name;
+    }
+
+    showModeSelect() {
+        this.activeScreen = 'mode';
+        this.summonerPicker.close();
+        this.dom?.modeScreen?.classList.remove('hidden');
+        this.dom?.champScreen?.classList.add('hidden');
+    }
+
+    showChampSelect() {
+        this.activeScreen = 'champ';
+        this.dom?.modeScreen?.classList.add('hidden');
+        this.dom?.champScreen?.classList.remove('hidden');
+        this.syncDraftPlayerPreview(settingsStore.get());
+    }
+
     syncDraftPlayerPreview(s) {
         const champ = getChampionConfig(s.championId);
         if (!champ) return;
         const avatarEl = document.getElementById('draft-player-avatar');
         const nameEl = document.getElementById('draft-player-name');
         const titleEl = document.getElementById('draft-player-title');
-        const skillListEl = document.getElementById('draft-skill-list');
 
-        if (avatarEl) avatarEl.src = champ.spriteConfig?.url || champ.portraitUrl;
+        if (avatarEl) avatarEl.src = champ.portraitUrl;
         if (nameEl) nameEl.textContent = champ.name;
-        if (titleEl) titleEl.textContent = `■■■■■ 5 HP • ${champ.title}`;
-        if (skillListEl) {
-            skillListEl.innerHTML = ['Q', 'W', 'E', 'R'].map((slot) => {
-                const sk = getSkillConfig(champ.skills?.[slot]);
-                if (!sk) return '';
-                return `<div class="draft-skill-item"><img src="${sk.iconUrl}" alt="${slot}" /><span><b>${slot}</b> ${sk.name}</span><span class="draft-skill-badge">${sk.dmgBadge}</span></div>`;
-            }).join('');
+        if (titleEl) titleEl.textContent = `${champ.title} • 5 HP`;
+        if (this.dom?.champSplashBg && champ.splashUrl) {
+            this.dom.champSplashBg.style.backgroundImage = `url('${champ.splashUrl}')`;
         }
     }
 
@@ -161,6 +183,7 @@ export class LobbyController {
         this.settingsModal.hide();
         this.dom?.gameoverModal?.classList.add('hidden');
         this.dom?.startModal?.classList.remove('hidden');
+        this.showModeSelect();
         if (this.cursorController) this.cursorController.isMenuOpen = true;
     }
 
@@ -177,20 +200,19 @@ export class LobbyController {
         if (this.dom.goRankIcon && rank.iconUrl) {
             this.dom.goRankIcon.src = rank.iconUrl;
             this.dom.goRankIcon.alt = rank.name;
-            if (this.dom.goRankIcon.style) {
-                this.dom.goRankIcon.style.filter = `drop-shadow(0 0 14px ${rank.color})`;
-            }
+            if (this.dom.goRankIcon.style) this.dom.goRankIcon.style.filter = `drop-shadow(0 0 14px ${rank.color})`;
         }
         if (this.dom.goRankName) {
             this.dom.goRankName.textContent = rank.name;
             this.dom.goRankName.style.color = rank.color;
         }
-        if (this.dom.goScore) this.dom.goScore.textContent = score.toLocaleString();
-        if (this.dom.goTime) this.dom.goTime.textContent = `${timeSurvived.toFixed(1)}s`;
-        if (this.dom.goDodges) this.dom.goDodges.textContent = `${dodgedCount} (${closeDodgeCount} sát nút)`;
-        if (this.dom.goKills) this.dom.goKills.textContent = `${botsKilled} Tướng • ${minionsKilled} Lính`;
-        if (this.dom.goAccuracy) this.dom.goAccuracy.textContent = `${acc}%`;
-        if (this.dom.goApm) this.dom.goApm.textContent = String(apm);
+        const fields = [
+            ['goScore', score.toLocaleString()], ['goTime', `${timeSurvived.toFixed(1)}s`],
+            ['goDodges', `${dodgedCount} (${closeDodgeCount} sát nút)`],
+            ['goKills', `${botsKilled} Tướng • ${minionsKilled} Lính`],
+            ['goAccuracy', `${acc}%`], ['goApm', String(apm)]
+        ];
+        for (const [k, v] of fields) if (this.dom[k]) this.dom[k].textContent = v;
 
         this.dom.gameoverModal?.classList.remove('hidden');
     }

@@ -233,14 +233,14 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 
 ---
 
-## Phase 16: Tối Ưu 144 FPS & Cảm Giác Combo (Input Buffer + Glow Cache + Swept Collision)
+## Phase 16: Tối Ưu 144 FPS & Cảm Giác Combo (Input Buffer + Glow Cache + Swept Collision) *(Đã hoàn tất)*
 
-- [ ] **16.1. Input Buffering `0.20s` ([`InputManager.js`](../src/core/InputManager.js), [`Champion.js`](../src/entities/Champion.js), [`Engine.js`](../src/core/Engine.js)):**
-  - Lưu lệnh kỹ năng/di chuyển bấm trong `0.20s` cuối của `castLockTimer` để tự kích hoạt ngay frame đầu sau khi mở khóa (combo `W→Q`, `E→Q` không bị nuốt phím).
-- [ ] **16.2. Gỡ bỏ `ctx.shadowBlur` bằng Offscreen `GlowSpriteCache` & Zero-GC:**
-  - Thay toàn bộ `ctx.shadowBlur` trong vòng lặp vẽ VFX/hạt nổ bằng radial glow sprite tạo sẵn, loại bỏ cấp phát mảng/object mỗi frame trong `CombatSystem` và `SceneRenderer`.
-- [ ] **16.3. Swept Segment-Circle Collision ([`CollisionSystem.js`](../src/systems/CollisionSystem.js)):**
-  - Kiểm tra va chạm theo đoạn thẳng `(prevX, prevY) → (x, y)` đảm bảo mũi lao Nidalee mảnh `20 px` không bao giờ xuyên hitbox ngay cả ở khóa `30 FPS`.
+- [x] **16.1. Input Buffering `0.20s` ([`InputManager.js`](../src/core/InputManager.js), [`Champion.js`](../src/entities/Champion.js), [`MatchSession.js`](../src/core/MatchSession.js)):**
+  - Đã lưu lệnh kỹ năng bấm trong lúc đang khóa cast (`castLockTimer > 0`) với cửa sổ `0.20s` (`bufferedCommand`) để tự động tung ngay frame đầu tiên sau khi hết khóa cast (combo `W→Q`, `E→Q` không bị nuốt phím; tự hủy sau `0.20s` hoặc khi bấm phím `S`).
+- [x] **16.2. Gỡ bỏ `ctx.shadowBlur` bằng Offscreen [`GlowSpriteCache.js`](../src/rendering/GlowSpriteCache.js) & Zero-GC:**
+  - Đã thay toàn bộ `ctx.shadowBlur` trong [`VfxRenderer.js`](../src/rendering/VfxRenderer.js), [`SpriteVfxRenderer.js`](../src/rendering/SpriteVfxRenderer.js) và [`EntityRenderer.js`](../src/rendering/EntityRenderer.js) bằng bộ đệm radial glow sprite `64×64` tạo sẵn; loại bỏ cấp phát mảng/object mỗi frame trong [`CombatSystem.js`](../src/systems/CombatSystem.js), [`SceneRenderer.js`](../src/rendering/SceneRenderer.js) và [`AISystem.js`](../src/systems/AISystem.js).
+- [x] **16.3. Swept Segment-Circle Collision ([`CollisionSystem.js`](../src/systems/CollisionSystem.js), [`Projectile.js`](../src/entities/Projectile.js), [`CombatSystem.js`](../src/systems/CombatSystem.js)):**
+  - Đã bổ sung `pointToSegmentPointsDist` & `sweptCircleHit` quét đoạn đường `(prevX, prevY) → (x, y)` cho toàn bộ đạn bay của Player và Địch, đảm bảo mũi lao Nidalee mảnh `20 px` không bao giờ xuyên hitbox ngay cả ở khóa `30 FPS` hay giật khung hình.
 
 ---
 

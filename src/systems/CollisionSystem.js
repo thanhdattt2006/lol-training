@@ -54,6 +54,23 @@ export const CollisionSystem = {
     },
 
     /**
+     * Shortest distance from point (px, py) to segment (x1, y1) -> (x2, y2).
+     * Prevents fast thin projectiles (e.g. Nidalee Q 20px) from tunneling at 30 FPS.
+     */
+    pointToSegmentPointsDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq < 1e-6) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+        return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+    },
+
+    sweptCircleHit(x1, y1, x2, y2, r1, cx, cy, r2) {
+        return this.pointToSegmentPointsDist(cx, cy, x1, y1, x2, y2) <= r1 + r2;
+    },
+
+    /**
      * Tìm đơn vị địch (ưu tiên Tướng rồi đến Lính) nằm dưới con trỏ chuột.
      */
     findHoveredUnit(worldX, worldY, enemies, minions) {

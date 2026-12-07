@@ -1,9 +1,10 @@
 /**
  * Pure stateless renderer for ground hazards (Lux E flying orb + slow zone, Lux R laser),
  * linear skillshots + chain links (Blitzcrank Q, Thresh Q), Lux W boomerang, homing bolts & particles.
- * Uses 2.5D VFX Sprite Sheets via SpriteVfxRenderer with seamless vector fallback.
+ * Uses 2.5D VFX Sprite Sheets + Offscreen GlowSpriteCache (zero ctx.shadowBlur in RAF loop).
  */
 import { ISO_Y_SCALE } from '../config/constants.js';
+import { GlowSpriteCache } from './GlowSpriteCache.js';
 import { PROJECTILE_STYLE_RENDERERS } from './projectileStyles.js';
 import { SpriteVfxRenderer } from './SpriteVfxRenderer.js';
 
@@ -11,7 +12,8 @@ const CHAIN_STYLES = new Set(['blitz_q', 'thresh_q']);
 
 export class VfxRenderer {
     static renderGroundHazards(ctx, combatSystem, elapsedTime) {
-        for (const z of combatSystem.groundZones) {
+        for (let i = 0; i < combatSystem.groundZones.length; i++) {
+            const z = combatSystem.groundZones[i];
             const ry = z.radius * ISO_Y_SCALE;
             ctx.save();
             if (z.isTraveling) {
@@ -24,12 +26,9 @@ export class VfxRenderer {
                 ctx.setLineDash([]);
 
                 if (!SpriteVfxRenderer.drawGroundOrb(ctx, z, elapsedTime)) {
-                    ctx.translate(z.orbX, z.orbY - 22);
-                    ctx.shadowColor = z.color; ctx.shadowBlur = 18;
-                    ctx.fillStyle = z.color;
-                    ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.fill();
+                    GlowSpriteCache.drawGlow(ctx, z.orbX, z.orbY - 22, 28, z.color, 0.9);
                     ctx.fillStyle = '#ffffff';
-                    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(z.orbX, z.orbY - 22, 8, 0, Math.PI * 2); ctx.fill();
                 }
                 ctx.restore();
                 continue;
@@ -49,16 +48,15 @@ export class VfxRenderer {
             ctx.restore();
 
             if (!SpriteVfxRenderer.drawGroundOrb(ctx, z, elapsedTime)) {
-                ctx.save();
-                ctx.translate(z.x, z.y);
-                ctx.shadowColor = z.color; ctx.shadowBlur = 16;
+                const orbR = 11 + Math.sin(elapsedTime * 12) * 3;
+                GlowSpriteCache.drawGlow(ctx, z.x, z.y - 8, orbR * 2.4, z.color, 0.85);
                 ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(0, -8, 11 + Math.sin(elapsedTime * 12) * 3, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
+                ctx.beginPath(); ctx.arc(z.x, z.y - 8, orbR, 0, Math.PI * 2); ctx.fill();
             }
         }
 
-        for (const l of combatSystem.laserBeams) {
+        for (let i = 0; i < combatSystem.laserBeams.length; i++) {
+            const l = combatSystem.laserBeams[i];
             ctx.save();
             ctx.translate(l.x, l.y);
             ctx.rotate(l.angle);
@@ -74,13 +72,13 @@ export class VfxRenderer {
                 ctx.moveTo(0, l.radius); ctx.lineTo(l.length, l.radius);
                 ctx.stroke();
                 ctx.setLineDash([]);
+                GlowSpriteCache.drawBeamHalo(ctx, l.length, 4 + p * 6, l.color, 0.45);
                 ctx.strokeStyle = l.secondaryColor;
-                ctx.shadowColor = l.color; ctx.shadowBlur = 14;
                 ctx.lineWidth = 2 + p * 8;
                 ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(l.length, 0); ctx.stroke();
             } else {
                 ctx.globalAlpha = Math.max(0, 1 - l.postFireTimer / 0.28);
-                ctx.shadowColor = l.color; ctx.shadowBlur = 28;
+                GlowSpriteCache.drawBeamHalo(ctx, l.length, l.radius, l.color, 0.6);
                 ctx.fillStyle = l.color; ctx.fillRect(0, -l.radius, l.length, l.radius * 2);
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -l.radius * 0.48, l.length, l.radius * 0.96);
             }
@@ -94,7 +92,9 @@ export class VfxRenderer {
             SpriteVfxRenderer.drawChain(ctx, t.anchorX, t.anchorY - 26, player.x, player.y - 24, t.style);
         }
 
-        for (const p of combatSystem.projectiles) {
+        const projs = combatSystem.projectiles;
+        for (let i = 0; i < projs.length; i++) {
+            const p = projs[i];
             ctx.save();
             if (CHAIN_STYLES.has(p.visualStyle)) {
                 const ox = p.casterEntity ? p.casterEntity.x : p.startX;
@@ -112,20 +112,21 @@ export class VfxRenderer {
             ctx.translate(p.x, p.y - 22);
             ctx.rotate(p.angle);
             if (!SpriteVfxRenderer.drawProjectile(ctx, p, elapsedTime)) {
-                ctx.shadowColor = p.color;
-                ctx.shadowBlur = 16;
+                GlowSpriteCache.drawGlow(ctx, 0, 0, p.radius * 1.4, p.color, 0.55);
                 const styleDraw = PROJECTILE_STYLE_RENDERERS[p.visualStyle] || PROJECTILE_STYLE_RENDERERS.ezreal_q;
                 styleDraw(ctx, p, elapsedTime);
             }
             ctx.restore();
         }
 
-        for (const b of combatSystem.boomerangs || []) {
+        const booms = combatSystem.boomerangs || [];
+        for (let i = 0; i < booms.length; i++) {
+            const b = booms[i];
             if (!SpriteVfxRenderer.drawBoomerang(ctx, b, elapsedTime)) {
                 ctx.save();
                 ctx.translate(b.x, b.y - 24);
                 ctx.rotate(b.spinAngle);
-                ctx.shadowColor = b.color; ctx.shadowBlur = 14;
+                GlowSpriteCache.drawGlow(ctx, 0, 0, 30, b.color, 0.55);
                 ctx.strokeStyle = b.color; ctx.lineWidth = 5;
                 ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.stroke();
                 ctx.strokeStyle = b.secondaryColor; ctx.lineWidth = 2.5;
@@ -134,23 +135,20 @@ export class VfxRenderer {
             }
         }
 
-        for (const h of combatSystem.homingBolts) {
+        const bolts = combatSystem.homingBolts;
+        for (let i = 0; i < bolts.length; i++) {
+            const h = bolts[i];
             if (SpriteVfxRenderer.drawHomingBolt(ctx, h, elapsedTime)) continue;
-            ctx.save();
-            ctx.translate(h.x, h.y - 24);
-            ctx.shadowColor = h.color; ctx.shadowBlur = 12;
-            ctx.fillStyle = h.color; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
+            GlowSpriteCache.drawGlow(ctx, h.x, h.y - 24, 18, h.color, 0.9);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(h.x, h.y - 24, 4, 0, Math.PI * 2); ctx.fill();
         }
 
-        for (const pt of combatSystem.particles) {
-            ctx.save();
-            ctx.globalAlpha = Math.max(0, 1 - pt.age / pt.maxAge);
-            ctx.fillStyle = pt.color;
-            ctx.shadowColor = pt.color; ctx.shadowBlur = 8;
-            ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
+        const parts = combatSystem.particles;
+        for (let i = 0; i < parts.length; i++) {
+            const pt = parts[i];
+            const alpha = Math.max(0, 1 - pt.age / pt.maxAge);
+            GlowSpriteCache.drawGlow(ctx, pt.x, pt.y, pt.r * 2.6, pt.color, alpha);
         }
     }
 }

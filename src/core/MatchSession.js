@@ -49,6 +49,18 @@ export class MatchSession {
     }
 
     executeSkill(slot, targetX, targetY) {
+        if (
+            this.player && this.player.hp > 0 && this.player.castLockTimer > 0 &&
+            slot !== 'D' && slot !== 'F' && !this.combatSystem.hasRecastableSkill(slot)
+        ) {
+            const allow = this.modeConfig?.allowPlayerOffensiveSkills || slot === 'E';
+            const skill = this.getSkillForSlot(slot);
+            if (allow && skill && this.player.cooldowns[slot] <= 0.20) {
+                this.player.setBufferedCommand({ slot, targetX, targetY, ttl: 0.20 });
+                return true;
+            }
+            return false;
+        }
         return this.combatSystem.executeSkillSlot({
             player: this.player,
             slot,
@@ -124,6 +136,10 @@ export class MatchSession {
             this.stats.intensityTier = diffState.tier;
             this.player.level = Math.min(18, 1 + Math.floor(this.stats.score / 500));
             this.player.update(dt, { shouldTickCooldowns: true });
+            if (this.player.castLockTimer <= 0 && this.player.bufferedCommand) {
+                const cmd = this.player.consumeBufferedCommand();
+                this.executeSkill(cmd.slot, cmd.targetX, cmd.targetY);
+            }
 
             for (const bot of this.enemies) {
                 if (bot.hp <= 0) continue;

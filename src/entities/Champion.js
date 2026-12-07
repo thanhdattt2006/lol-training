@@ -32,7 +32,7 @@ export class Champion {
         this.slowTimer = 0; this.slowMultiplier = 0;
         this.speedBoostTimer = 0; this.speedBoostMultiplier = 0;
         this.passiveStacks = 0; this.passiveTimer = 0;
-        this.activeTether = null;
+        this.activeTether = null; this.bufferedCommand = null;
         this.markedTimer = 0; this.markBonusDamage = 0;
         this.aiChangeDirTimer = 0; this.aiReactionCooldown = 0;
         this.name = isPlayer ? champConfig.name : (botVariant === 'zed' ? 'Zed' : 'Yasuo');
@@ -69,6 +69,18 @@ export class Champion {
         this.castSlot = slot || 'Q';
         this.pendingCastCallback = onComplete;
     }
+
+    setBufferedCommand(cmd) {
+        this.bufferedCommand = cmd ? { ...cmd, ttl: cmd.ttl ?? 0.20 } : null;
+    }
+
+    consumeBufferedCommand() {
+        const cmd = this.bufferedCommand;
+        this.bufferedCommand = null;
+        return cmd;
+    }
+
+    clearBufferedCommand() { this.bufferedCommand = null; }
 
     applyMark(duration, bonusDamage) {
         this.markedTimer = duration;
@@ -194,6 +206,10 @@ export class Champion {
         }
         if (this.mp < this.maxMp) this.mp = Math.min(this.maxMp, this.mp + this.config.mpRegen * dt);
 
+        if (this.bufferedCommand) {
+            this.bufferedCommand.ttl -= dt;
+            if (this.bufferedCommand.ttl <= 0) this.bufferedCommand = null;
+        }
         if (this.castLockTimer > 0) {
             this.castLockTimer -= dt;
             if (this.castLockTimer <= 0) {

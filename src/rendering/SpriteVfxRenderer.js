@@ -114,8 +114,14 @@ export const SpriteVfxRenderer = {
         ctx.translate(x1, y1);
         ctx.rotate(angle);
         if (theme.glow) {
-            ctx.shadowColor = theme.glow;
-            ctx.shadowBlur = 10;
+            ctx.strokeStyle = theme.glow;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = theme.linkW + 5;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(dist, 0);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
         }
         ctx.strokeStyle = theme.stroke;
         ctx.fillStyle = theme.fill;

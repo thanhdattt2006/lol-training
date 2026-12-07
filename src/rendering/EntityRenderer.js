@@ -168,13 +168,14 @@ export function renderChampion(ctx, champ, elapsedTime, { showHitbox, showAttack
         ctx.save();
         ctx.translate(0, -32);
         ctx.rotate(elapsedTime * 4.5);
-        ctx.strokeStyle = '#ffbe0b';
-        ctx.shadowColor = '#ffbe0b';
-        ctx.shadowBlur = 14;
-        ctx.lineWidth = 3.8;
+        ctx.strokeStyle = 'rgba(255, 190, 11, 0.34)';
+        ctx.lineWidth = 8;
         ctx.setLineDash([16, 10]);
         ctx.beginPath();
         ctx.ellipse(0, 0, 44, 30, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffbe0b';
+        ctx.lineWidth = 3.5;
         ctx.stroke();
         ctx.restore();
     }

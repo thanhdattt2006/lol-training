@@ -14,6 +14,8 @@ export class AISystem {
     constructor() {
         this.hazardTimer = 0.85;
         this.lastCasterIndex = -1;
+        this._inRangeAll = [];
+        this._inRangePreferred = [];
     }
 
     reset() {
@@ -110,8 +112,10 @@ export class AISystem {
             return;
         }
 
-        const inRangeAll = [];
-        const inRangePreferred = [];
+        const inRangeAll = this._inRangeAll;
+        const inRangePreferred = this._inRangePreferred;
+        inRangeAll.length = 0;
+        inRangePreferred.length = 0;
         for (let i = 0; i < casters.length; i++) {
             const c = casters[i];
             if (c.isBusyCasting) continue;

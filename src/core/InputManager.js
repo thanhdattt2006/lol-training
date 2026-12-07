@@ -129,7 +129,7 @@ export class InputManager {
 
         const worldPt = this.getCursorWorldPoint();
         const settings = settingsStore.get();
-        if (code === 'KeyS') { this.recordAPM(); state.player.stopMovement(); return; }
+        if (code === 'KeyS') { this.recordAPM(); state.player.clearBufferedCommand?.(); state.player.stopMovement(); return; }
         if (code === 'KeyA') {
             this.recordAPM();
             if (settings.castMode === 'quick') this.onAttackMove(worldPt.x, worldPt.y);
@@ -184,7 +184,8 @@ export class InputManager {
             this.onExecuteSkill(slot, worldPt.x, worldPt.y);
             return;
         }
-        if (state.player.cooldowns[slot] > 0) return;
+        const canBuffer = state.player.castLockTimer > 0 && state.player.cooldowns[slot] <= 0.20;
+        if (state.player.cooldowns[slot] > 0 && !canBuffer) return;
 
         const settings = settingsStore.get();
         if (this.activeIndicatorSlot && this.activeIndicatorSlot !== slot && settings.castOnAnotherPress) {

@@ -14,6 +14,8 @@ export class LinearProjectile {
         this.type = 'linear';
         this.x = opts.x;
         this.y = opts.y;
+        this.prevX = opts.x;
+        this.prevY = opts.y;
         this.startX = opts.x;
         this.startY = opts.y;
         this.casterEntity = opts.casterEntity || null;

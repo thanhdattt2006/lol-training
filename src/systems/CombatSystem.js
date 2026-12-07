@@ -1,6 +1,6 @@
 /**
- * Hệ thống Chiến đấu (CombatSystem): Mô phỏng đạn bay, vùng nổ (hỗ trợ pha bay + Recast E2),
- * tia laser, boomerang, tether kéo/xích, hạt nổ (ObjectPool) & điều phối va chạm.
+ * Hệ thống Chiến đấu (CombatSystem): Mô phỏng đạn bay (Swept Collision chống xuyên đạn),
+ * vùng nổ (pha bay + Recast E2), tia laser, boomerang, tether kéo/xích & hạt nổ (Zero-GC).
  */
 
 import { ObjectPool } from '../core/ObjectPool.js';
@@ -19,12 +19,13 @@ export class CombatSystem {
         this.homingBolts = [];
         this.boomerangs = [];
         this.particles = [];
+        this._allTargets = [];
+        this._resolverCtx = { player: null, enemies: null, minions: null, stats: null, highGraphics: true, waveSystem, combatSystem: this };
         this.particlePool = new ObjectPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, color: '#00f2ff', age: 0, maxAge: 0.3 }), null, 64, 512);
     }
 
     clear() {
-        this.projectiles.length = this.groundZones.length = this.laserBeams.length = 0;
-        this.homingBolts.length = this.boomerangs.length = 0;
+        this.projectiles.length = this.groundZones.length = this.laserBeams.length = this.homingBolts.length = this.boomerangs.length = this._allTargets.length = 0;
         this.particlePool.releaseAll(this.particles);
     }
 
@@ -40,10 +41,8 @@ export class CombatSystem {
             const pt = this.particlePool.acquire();
             const angle = Math.random() * Math.PI * 2;
             const spd = (65 + Math.random() * 195) * speedScale;
-            pt.x = x; pt.y = y;
-            pt.vx = Math.cos(angle) * spd; pt.vy = Math.sin(angle) * spd;
-            pt.r = 2.5 + Math.random() * 4.5;
-            pt.color = color; pt.age = 0; pt.maxAge = 0.26 + Math.random() * 0.22;
+            pt.x = x; pt.y = y; pt.vx = Math.cos(angle) * spd; pt.vy = Math.sin(angle) * spd;
+            pt.r = 2.5 + Math.random() * 4.5; pt.color = color; pt.age = 0; pt.maxAge = 0.26 + Math.random() * 0.22;
             this.particles.push(pt);
         }
     }
@@ -60,14 +59,27 @@ export class CombatSystem {
         return false;
     }
 
+    _fillTargets(enemies, minions) {
+        const out = this._allTargets;
+        out.length = 0;
+        if (enemies) for (let i = 0; i < enemies.length; i++) out.push(enemies[i]);
+        if (minions) for (let i = 0; i < minions.length; i++) out.push(minions[i]);
+        return out;
+    }
+
+    _bindResolverCtx(ctx) {
+        const r = this._resolverCtx;
+        r.player = ctx.player; r.enemies = ctx.enemies; r.minions = ctx.minions;
+        r.stats = ctx.stats; r.highGraphics = ctx.highGraphics !== false;
+        return r;
+    }
+
     tryRecastSkill(slot, ctx) {
         for (let i = this.groundZones.length - 1; i >= 0; i--) {
             const z = this.groundZones[i];
             if (!z.isPlayerOwned || z.recastSlot !== slot) continue;
             if (z.isTraveling) { z.pendingRecast = true; return true; }
-            const allTargets = [...(ctx.enemies || []), ...(ctx.minions || [])];
-            const resolverCtx = { ...ctx, waveSystem: this.waveSystem, combatSystem: this };
-            this.detonateGroundZone(i, allTargets, resolverCtx);
+            this.detonateGroundZone(i, this._fillTargets(ctx.enemies, ctx.minions), this._bindResolverCtx(ctx));
             return true;
         }
         return false;
@@ -82,7 +94,8 @@ export class CombatSystem {
     }
 
     countActiveEnemyHazards(casters = []) {
-        let count = casters.filter((c) => c.isBusyCasting).length;
+        let count = 0;
+        for (let i = 0; i < casters.length; i++) if (casters[i].isBusyCasting) count++;
         for (let i = 0; i < this.projectiles.length; i++) if (!this.projectiles[i].isPlayerOwned) count++;
         for (let i = 0; i < this.groundZones.length; i++) if (!this.groundZones[i].isPlayerOwned) count++;
         for (let i = 0; i < this.laserBeams.length; i++) if (!this.laserBeams[i].isPlayerOwned) count++;
@@ -98,22 +111,16 @@ export class CombatSystem {
         }
         caster.beginCast(effWindup, spell.slot, spell.name, aimX, aimY, () => {
             if (spell.kind === 'ground_aoe') {
-                this.spawnGroundZone({
-                    ...spell, startX: caster.x, startY: caster.y, x: aimX, y: aimY,
-                    delay: spell.delay * windupMult, isPlayerOwned: false
-                });
+                this.spawnGroundZone({ ...spell, startX: caster.x, startY: caster.y, x: aimX, y: aimY, delay: spell.delay * windupMult, isPlayerOwned: false });
             } else {
-                this.spawnLinearProjectile({
-                    ...spell, x: caster.x, y: caster.y, targetX: aimX, targetY: aimY,
-                    casterEntity: caster, speed: spell.speed * speedMult, isPlayerOwned: false
-                });
+                this.spawnLinearProjectile({ ...spell, x: caster.x, y: caster.y, targetX: aimX, targetY: aimY, casterEntity: caster, speed: spell.speed * speedMult, isPlayerOwned: false });
             }
         }, { hideAim: Boolean(spell.hideAimDuringWindup) });
     }
 
     update(dt, ctx) {
-        const resolverCtx = { ...ctx, waveSystem: this.waveSystem, combatSystem: this };
-        const allTargets = [...ctx.enemies, ...ctx.minions];
+        const resolverCtx = this._bindResolverCtx(ctx);
+        const allTargets = this._fillTargets(ctx.enemies, ctx.minions);
         TetherSystem.updatePlayerTether(ctx.player, dt, this, ctx.highGraphics);
         TetherSystem.updateBoomerangs(this.boomerangs, dt, ctx.player, this, ctx.highGraphics);
         this.updateProjectiles(dt, allTargets, resolverCtx);
@@ -129,7 +136,7 @@ export class CombatSystem {
             const target = allTargets[j];
             if (target.hp <= 0 || p.hitEntities.has(target)) continue;
             if (target.isMinion && p.pierceMinions && !p.pierceAll) continue;
-            if (!CollisionSystem.isCircleHit(p.x, p.y, p.radius, target.x, target.y, target.hitboxRadius)) continue;
+            if (!CollisionSystem.sweptCircleHit(p.prevX, p.prevY, p.x, p.y, p.radius, target.x, target.y, target.hitboxRadius)) continue;
             p.hitEntities.add(target);
             CombatResolver.resolvePlayerHit(p, target, ctx);
             this.spawnBurstParticles(target.x, target.y - 22, p.color, 14, 1.1, ctx.highGraphics);
@@ -141,17 +148,18 @@ export class CombatSystem {
     stepEnemyProjectile(p, ctx) {
         const { player, highGraphics } = ctx;
         if (!player || player.hp <= 0) return false;
-        const dist = Math.hypot(p.x - player.x, p.y - player.y);
+        const sweptDist = CollisionSystem.pointToSegmentPointsDist(player.x, player.y, p.prevX, p.prevY, p.x, p.y);
+        const curDist = Math.hypot(p.x - player.x, p.y - player.y);
         const hitThreshold = p.radius + player.hitboxRadius;
-        if (dist < p.minPlayerDist) p.minPlayerDist = dist;
+        if (sweptDist < p.minPlayerDist) p.minPlayerDist = sweptDist;
 
-        if (dist <= hitThreshold) {
+        if (sweptDist <= hitThreshold) {
             const bonus = p.longRangeBonusDamage && p.traveled > p.longRangeThreshold ? p.longRangeBonusDamage : 0;
             CombatResolver.resolveEnemyHit(p, p.damage + bonus, ctx);
             this.spawnBurstParticles(player.x, player.y - 24, p.color, 20, 1.25, highGraphics);
             return true;
         }
-        if (!p.dodgeCounted && p.minPlayerDist <= hitThreshold + 90 && dist > p.minPlayerDist + 42) {
+        if (!p.dodgeCounted && p.minPlayerDist <= hitThreshold + 90 && curDist > p.minPlayerDist + 42) {
             p.dodgeCounted = true;
             CombatResolver.recordDodge(p.minPlayerDist - hitThreshold <= 28, ctx);
         }
@@ -161,8 +169,9 @@ export class CombatSystem {
     updateProjectiles(dt, allTargets, ctx) {
         for (let i = this.projectiles.length - 1; i >= 0; i--) {
             const p = this.projectiles[i];
+            p.prevX = p.x; p.prevY = p.y;
             p.x += p.vx * dt; p.y += p.vy * dt;
-            p.traveled += Math.hypot(p.vx * dt, p.vy * dt);
+            p.traveled += Math.hypot(p.x - p.prevX, p.y - p.prevY);
             p.trailTimer += dt;
             if (p.trailTimer >= 0.03 && ctx.highGraphics) {
                 p.trailTimer = 0;

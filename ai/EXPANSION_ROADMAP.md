@@ -244,12 +244,12 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 
 ---
 
-## Phase 17: Mở Rộng Kho Tướng Mid, Boss Vòng Ngoài & Telemetry Phản Xạ *(Tương lai)*
+## Phase 17: Mở Rộng Kho Tướng Mid, Boss Vòng Ngoài & Telemetry Phản Xạ *(Đã hoàn tất)*
 
-- [ ] **17.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
-  - Thêm **Ahri** (*Q Quả Cầu Ma Thuật 1 HP đi-về, W 1 HP, E Hôn Gió 1 HP + Khống chế, R Phi Hồ 3 lần lướt 1 HP*), **Yasuo** (*Q Bão Kiếm, W Tường Gió chặn đạn của 5 tướng vòng ngoài*) và **Zed** (*W Phân Thân + Q Phi Tiêu*).
-- [ ] **17.2. Mở rộng Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
-  - Thêm **Pyke** (*Q Đâm Lao Kéo*), **Xerath** (*Q Xung Kích Năng Lượng xuyên xa có tia cảnh báo*) và **Vel'Koz** (*Q Phân Hạch Plasma tách góc 90°*), tự động áp dụng cơ chế ẩn thân khi đi vào `BUSH_ZONES`.
-- [ ] **17.3. Chế độ Luyện Phản Xạ Đặc Biệt & Phân Tích Dữ Liệu:**
-  - **Flash-Only Drill:** Khóa chuột phải di chuyển, luyện phản xạ Tốc Biến (`D`/`F`) né chiêu tốc độ cao.
-  - **Dodge Heatmap & Telemetry:** Thống kê xu hướng lách trái/phải, thời gian phản xạ trung bình (ms) sau khi hoàn thành ván đấu ở `#gameover-modal`.
+- [x] **17.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
+  - Đã thêm **Ahri** (*Q Quả Cầu Ma Thuật 1+1 HP đi-về, W Lửa Hồ Ly + tốc chạy, E Hôn Gió trói + dấu ấn, R Phi Hồ 3 lần lướt 0 mana cho lần 2–3*), **Yasuo** (*Q Bão Kiếm lần 3 phóng Lốc Xoáy, W Tường Gió chặn đứng toàn bộ đạn địch, E Quét Kiếm, R Trăn Trối*) và **Zed** (*W Phân Thân + bấm W2 hoán đổi vị trí + Q/E đồng bộ từ Phân Thân, R Dấu Ấn Tử Thần*) trong [`champions.data.js`](../src/data/champions.data.js), [`extraSkills.data.js`](../src/data/extraSkills.data.js), [`ExtraSkillExecutor.js`](../src/systems/ExtraSkillExecutor.js), [`SpecialSkillSystem.js`](../src/systems/SpecialSkillSystem.js) và màn Chọn Tướng [`index.html`](../index.html).
+- [x] **17.2. Mở rộng Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
+  - Đã thêm **Pyke** (*Q Đâm Thấu Xương kéo*), **Xerath** (*Q Xung Kích Năng Lượng tia xuyên xa có cảnh báo*) và **Vel'Koz** (*Q Phân Hạch Plasma tách vuông góc 90° thành 2 tia*) vào [`perimeterCasters.data.js`](../src/data/perimeterCasters.data.js), [`drawBossCasters.js`](../src/rendering/champions/drawBossCasters.js) và bộ sheet VFX [`phase17_vfx_sheet.png`](../src/assets/vfx/phase17_vfx_sheet.png).
+- [x] **17.3. Chế độ Flash-Only Drill & Phân Tích Phản Xạ (`ms`):**
+  - **Flash-Only Drill (`flash_drill`):** Khóa di chuyển chuột phải, giảm hồi chiêu Tốc Biến xuống `3.0s`, tích hợp thành cột chế độ thứ 4 trên màn Chọn Chế Độ.
+  - **Telemetry Phản Xạ ([`TelemetryTracker.js`](../src/systems/TelemetryTracker.js) & [`LobbyController.js`](../src/ui/LobbyController.js)):** Đo thời gian phản xạ trung bình (`ms`), xu hướng lách Trái/Phải (`%`) và tướng khắc tinh (tỉ lệ né thấp nhất) hiển thị trực tiếp trên `#gameover-modal`.

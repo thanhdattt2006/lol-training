@@ -31,7 +31,8 @@ export class Champion {
         this.rootTimer = 0; this.ccImmuneTimer = 0; this.recentHitGraceTimer = 0;
         this.slowTimer = 0; this.slowMultiplier = 0;
         this.speedBoostTimer = 0; this.speedBoostMultiplier = 0;
-        this.passiveStacks = 0; this.passiveTimer = 0;
+        this.passiveStacks = 0; this.passiveTimer = 0; this.qStacks = 0;
+        this.rChargesLeft = 0; this.rChargeTimer = 0;
         this.activeTether = null; this.bufferedCommand = null;
         this.markedTimer = 0; this.markBonusDamage = 0;
         this.aiChangeDirTimer = 0; this.aiReactionCooldown = 0;
@@ -40,46 +41,28 @@ export class Champion {
     }
 
     setMoveTarget(tx, ty) {
-        const rx = WORLD.ARENA_RX - 24;
-        const ry = WORLD.ARENA_RY - 24;
+        const rx = WORLD.ARENA_RX - 24; const ry = WORLD.ARENA_RY - 24;
         const norm = Math.hypot(tx / rx, ty / ry);
         if (norm > 1) { tx /= norm; ty /= norm; }
-        this.targetX = tx;
-        this.targetY = ty;
-        this.isMoving = true;
+        this.targetX = tx; this.targetY = ty; this.isMoving = true;
         this.faceTowards(tx, ty);
     }
 
-    stopMovement() {
-        this.targetX = this.x;
-        this.targetY = this.y;
-        this.isMoving = false;
-    }
+    stopMovement() { this.targetX = this.x; this.targetY = this.y; this.isMoving = false; }
 
     faceTowards(tx, ty) {
-        const dx = tx - this.x;
-        const dy = ty - this.y;
+        const dx = tx - this.x; const dy = ty - this.y;
         if (Math.hypot(dx, dy) > 1) this.facingAngle = Math.atan2(dy, dx);
     }
 
     startCast(duration, skillName, slot, onComplete) {
-        this.castLockTimer = duration;
-        this.castTotalTime = duration;
-        this.castSkillName = skillName;
-        this.castSlot = slot || 'Q';
+        this.castLockTimer = duration; this.castTotalTime = duration;
+        this.castSkillName = skillName; this.castSlot = slot || 'Q';
         this.pendingCastCallback = onComplete;
     }
 
-    setBufferedCommand(cmd) {
-        this.bufferedCommand = cmd ? { ...cmd, ttl: cmd.ttl ?? 0.20 } : null;
-    }
-
-    consumeBufferedCommand() {
-        const cmd = this.bufferedCommand;
-        this.bufferedCommand = null;
-        return cmd;
-    }
-
+    setBufferedCommand(cmd) { this.bufferedCommand = cmd ? { ...cmd, ttl: cmd.ttl ?? 0.20 } : null; }
+    consumeBufferedCommand() { const cmd = this.bufferedCommand; this.bufferedCommand = null; return cmd; }
     clearBufferedCommand() { this.bufferedCommand = null; }
 
     applyMark(duration, bonusDamage) {
@@ -199,6 +182,14 @@ export class Champion {
         if (this.passiveTimer > 0) {
             this.passiveTimer = Math.max(0, this.passiveTimer - dt);
             if (this.passiveTimer === 0) this.passiveStacks = 0;
+        }
+        if (this.rChargeTimer > 0) {
+            this.rChargeTimer = Math.max(0, this.rChargeTimer - dt);
+            if (this.rChargeTimer === 0 && this.rChargesLeft > 0) {
+                this.rChargesLeft = 0;
+                this.cooldowns.R = Math.max(this.cooldowns.R, 14.0);
+                this.maxCooldowns.R = 14.0;
+            }
         }
         if (this.shieldTimer > 0) {
             this.shieldTimer = Math.max(0, this.shieldTimer - dt);

@@ -149,7 +149,11 @@ export class GameEngine {
         this.session.isRunning = false;
         this.session.isPaused = true;
         this.input.isSpaceHeld = false;
-        this.lobby.showGameOver({ ...this.session.stats, apm: this.input.getCurrentAPM() });
+        this.lobby.showGameOver({
+            ...this.session.stats,
+            apm: this.input.getCurrentAPM(),
+            telemetry: this.session.telemetry.getSummary()
+        });
     }
 
     loop(now) {

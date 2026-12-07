@@ -1,6 +1,6 @@
 /**
- * Hệ thống Chiến đấu (CombatSystem): Mô phỏng đạn bay (Swept Collision chống xuyên đạn),
- * vùng nổ (pha bay + Recast E2), tia laser, boomerang, tether kéo/xích & hạt nổ (Zero-GC).
+ * Hệ thống Chiến đấu (CombatSystem): Đạn bay (Swept Collision), vùng nổ (Recast E2),
+ * tia laser, boomerang, WindWall, Zed Shadow, Ahri Orb, Vel'Koz Q split & Zero-GC.
  */
 
 import { ObjectPool } from '../core/ObjectPool.js';
@@ -8,24 +8,23 @@ import { BoomerangProjectile, GroundZone, HomingBolt, LaserBeam, LinearProjectil
 import { CollisionSystem } from './CollisionSystem.js';
 import { CombatResolver } from './CombatResolver.js';
 import { SkillCastSystem } from './SkillCastSystem.js';
+import { SpecialSkillSystem } from './SpecialSkillSystem.js';
 import { TetherSystem } from './TetherSystem.js';
 
 export class CombatSystem {
     constructor(waveSystem) {
         this.waveSystem = waveSystem;
-        this.projectiles = [];
-        this.groundZones = [];
-        this.laserBeams = [];
-        this.homingBolts = [];
-        this.boomerangs = [];
-        this.particles = [];
-        this._allTargets = [];
-        this._resolverCtx = { player: null, enemies: null, minions: null, stats: null, highGraphics: true, waveSystem, combatSystem: this };
+        this.projectiles = []; this.groundZones = []; this.laserBeams = [];
+        this.homingBolts = []; this.boomerangs = []; this.windWalls = []; this.damageOrbs = [];
+        this.shadowClone = null; this.particles = []; this._allTargets = [];
+        this._resolverCtx = { player: null, enemies: null, minions: null, stats: null, telemetry: null, highGraphics: true, waveSystem, combatSystem: this };
         this.particlePool = new ObjectPool(() => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, color: '#00f2ff', age: 0, maxAge: 0.3 }), null, 64, 512);
     }
 
     clear() {
-        this.projectiles.length = this.groundZones.length = this.laserBeams.length = this.homingBolts.length = this.boomerangs.length = this._allTargets.length = 0;
+        this.projectiles.length = this.groundZones.length = this.laserBeams.length = 0;
+        this.homingBolts.length = this.boomerangs.length = this.windWalls.length = this.damageOrbs.length = this._allTargets.length = 0;
+        this.shadowClone = null;
         this.particlePool.releaseAll(this.particles);
     }
 
@@ -52,6 +51,7 @@ export class CombatSystem {
     performAttackMove(ctx) { return SkillCastSystem.performAttackMove({ ...ctx, combatSystem: this }); }
 
     hasRecastableSkill(slot) {
+        if (this.shadowClone && this.shadowClone.recastSlot === slot) return true;
         for (let i = 0; i < this.groundZones.length; i++) {
             const z = this.groundZones[i];
             if (z.isPlayerOwned && z.recastSlot === slot) return true;
@@ -70,11 +70,14 @@ export class CombatSystem {
     _bindResolverCtx(ctx) {
         const r = this._resolverCtx;
         r.player = ctx.player; r.enemies = ctx.enemies; r.minions = ctx.minions;
-        r.stats = ctx.stats; r.highGraphics = ctx.highGraphics !== false;
+        r.stats = ctx.stats; r.telemetry = ctx.telemetry || null; r.highGraphics = ctx.highGraphics !== false;
         return r;
     }
 
     tryRecastSkill(slot, ctx) {
+        if (this.shadowClone && this.shadowClone.recastSlot === slot) {
+            return SpecialSkillSystem.trySwapShadow(this, ctx.player);
+        }
         for (let i = this.groundZones.length - 1; i >= 0; i--) {
             const z = this.groundZones[i];
             if (!z.isPlayerOwned || z.recastSlot !== slot) continue;
@@ -102,16 +105,17 @@ export class CombatSystem {
         return count;
     }
 
-    spawnEnemySpell(caster, spell, aimX, aimY, speedMult = 1.0, windupMult = 1.0) {
+    spawnEnemySpell(caster, spell, aimX, aimY, speedMult = 1.0, windupMult = 1.0, telemetry = null) {
         const effWindup = spell.windup * windupMult;
+        telemetry?.onEnemyThreatSpawned(caster.champId);
         if (spell.kind === 'instant_laser_windup') {
-            this.spawnLaserBeam({ ...spell, x: caster.x, y: caster.y, targetX: aimX, targetY: aimY, delay: spell.delay * windupMult, isPlayerOwned: false });
+            this.spawnLaserBeam({ ...spell, x: caster.x, y: caster.y, targetX: aimX, targetY: aimY, casterEntity: caster, delay: spell.delay * windupMult, isPlayerOwned: false });
             caster.beginCast(effWindup, spell.slot, spell.name, aimX, aimY, null);
             return;
         }
         caster.beginCast(effWindup, spell.slot, spell.name, aimX, aimY, () => {
             if (spell.kind === 'ground_aoe') {
-                this.spawnGroundZone({ ...spell, startX: caster.x, startY: caster.y, x: aimX, y: aimY, delay: spell.delay * windupMult, isPlayerOwned: false });
+                this.spawnGroundZone({ ...spell, startX: caster.x, startY: caster.y, x: aimX, y: aimY, casterEntity: caster, delay: spell.delay * windupMult, isPlayerOwned: false });
             } else {
                 this.spawnLinearProjectile({ ...spell, x: caster.x, y: caster.y, targetX: aimX, targetY: aimY, casterEntity: caster, speed: spell.speed * speedMult, isPlayerOwned: false });
             }
@@ -123,6 +127,7 @@ export class CombatSystem {
         const allTargets = this._fillTargets(ctx.enemies, ctx.minions);
         TetherSystem.updatePlayerTether(ctx.player, dt, this, ctx.highGraphics);
         TetherSystem.updateBoomerangs(this.boomerangs, dt, ctx.player, this, ctx.highGraphics);
+        SpecialSkillSystem.update(dt, this, allTargets, resolverCtx);
         this.updateProjectiles(dt, allTargets, resolverCtx);
         this.updateGroundZones(dt, allTargets, resolverCtx);
         this.updateLaserBeams(dt, allTargets, resolverCtx);
@@ -147,6 +152,11 @@ export class CombatSystem {
 
     stepEnemyProjectile(p, ctx) {
         const { player, highGraphics } = ctx;
+        if (SpecialSkillSystem.isBlockedByWindWall(this.windWalls, p)) {
+            this.spawnBurstParticles(p.x, p.y - 22, '#90e0ef', 18, 1.2, highGraphics);
+            CombatResolver.recordDodge(true, ctx, p);
+            return true;
+        }
         if (!player || player.hp <= 0) return false;
         const sweptDist = CollisionSystem.pointToSegmentPointsDist(player.x, player.y, p.prevX, p.prevY, p.x, p.y);
         const curDist = Math.hypot(p.x - player.x, p.y - player.y);
@@ -161,7 +171,7 @@ export class CombatSystem {
         }
         if (!p.dodgeCounted && p.minPlayerDist <= hitThreshold + 90 && curDist > p.minPlayerDist + 42) {
             p.dodgeCounted = true;
-            CombatResolver.recordDodge(p.minPlayerDist - hitThreshold <= 28, ctx);
+            CombatResolver.recordDodge(p.minPlayerDist - hitThreshold <= 28, ctx, p);
         }
         return false;
     }
@@ -173,20 +183,18 @@ export class CombatSystem {
             p.x += p.vx * dt; p.y += p.vy * dt;
             p.traveled += Math.hypot(p.x - p.prevX, p.y - p.prevY);
             p.trailTimer += dt;
-            if (p.trailTimer >= 0.03 && ctx.highGraphics) {
-                p.trailTimer = 0;
-                this.spawnBurstParticles(p.x, p.y - 16, p.color, 1, 0.3, true);
-            }
+            if (p.trailTimer >= 0.03 && ctx.highGraphics) { p.trailTimer = 0; this.spawnBurstParticles(p.x, p.y - 16, p.color, 1, 0.3, true); }
             const hit = p.isPlayerOwned ? this.stepPlayerProjectile(p, allTargets, ctx) : this.stepEnemyProjectile(p, ctx);
-            if (hit || p.traveled >= p.range) this.projectiles.splice(i, 1);
+            if (hit || p.traveled >= p.range) {
+                if (!hit && p.splitAngle > 0 && !p.hasSplit) SpecialSkillSystem.spawnVelkozSplit(this, p);
+                this.projectiles.splice(i, 1);
+            }
         }
     }
 
     updateGroundZones(dt, allTargets, ctx) {
         for (let i = this.groundZones.length - 1; i >= 0; i--) {
-            if (CombatResolver.advanceGroundZone(this.groundZones[i], dt, allTargets, ctx.player)) {
-                this.detonateGroundZone(i, allTargets, ctx);
-            }
+            if (CombatResolver.advanceGroundZone(this.groundZones[i], dt, allTargets, ctx.player)) this.detonateGroundZone(i, allTargets, ctx);
         }
     }
 
@@ -199,10 +207,7 @@ export class CombatSystem {
                 const distFn = (u) => CollisionSystem.pointToSegmentDist(u.x, u.y, l.x, l.y, l.dirX, l.dirY, l.length);
                 if (!l.isPlayerOwned && player && player.hp > 0 && distFn(player) <= l.radius + player.hitboxRadius + 25) l.wasPlayerInside = true;
                 if (l.timer >= l.delay) { l.fired = true; CombatResolver.resolveDelayedAreaHit(l, distFn, 0.72, 80, 28, allTargets, ctx); }
-            } else {
-                l.postFireTimer += dt;
-                if (l.postFireTimer >= 0.28) this.laserBeams.splice(i, 1);
-            }
+            } else if ((l.postFireTimer += dt) >= 0.28) this.laserBeams.splice(i, 1);
         }
     }
 
@@ -218,9 +223,7 @@ export class CombatSystem {
                 CombatResolver.resolvePlayerHit(h, target, ctx, h.label === 'AA');
                 this.spawnBurstParticles(target.x, target.y - 24, h.color, 12, 0.9, ctx.highGraphics);
                 this.homingBolts.splice(i, 1);
-            } else {
-                h.x += (dx / dist) * h.speed * dt; h.y += (dy / dist) * h.speed * dt;
-            }
+            } else { h.x += (dx / dist) * h.speed * dt; h.y += (dy / dist) * h.speed * dt; }
         }
     }
 

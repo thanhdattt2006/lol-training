@@ -274,10 +274,64 @@ def build_sheet(output_path, cell_fns):
     print(f"RENDERED {p.name}: {sheet.size[0]}x{sheet.size[1]} cornerA={sheet.getpixel((0, 0))[3]}")
 
 
+def cell_ahri_q():
+    img = new_layer()
+    img = Image.alpha_composite(img, radial_glow(CX, CY, 200, (52, 215, 255), 235))
+    img = add_pure_glow(img, lambda d: d.ellipse((CX - 140, CY - 140, CX + 140, CY + 140), outline=255, width=26), (130, 248, 255), 240, blur=16)
+    d = ImageDraw.Draw(img)
+    d.ellipse((CX - 115, CY - 115, CX + 115, CY + 115), fill=(72, 205, 240, 255), outline=(215, 252, 255, 255), width=10)
+    d.ellipse((CX - 64, CY - 64, CX + 64, CY + 64), fill=(242, 254, 255, 255))
+    draw_spark(d, CX, CY, 60, (255, 255, 255, 255))
+    return img
+
+
+def cell_ahri_e():
+    img = new_layer()
+    # Glowing pink charm heart pointing RIGHT (+X)
+    heart = bezier_pts((438, CY), (382, CY - 135), (218, CY - 148), (195, CY - 34), 24) + \
+            bezier_pts((195, CY - 34), (175, CY), (175, CY), (195, CY + 34), 8) + \
+            bezier_pts((195, CY + 34), (218, CY + 148), (382, CY + 135), (438, CY), 24)
+    img = add_pure_glow(img, lambda d: d.polygon(heart, fill=255), (255, 65, 165), 235, blur=24)
+    d = ImageDraw.Draw(img)
+    d.polygon(heart, fill=(255, 92, 178, 250), outline=(255, 215, 238, 255), width=9)
+    draw_spark(d, 315, CY, 44, (255, 245, 252, 255))
+    return img
+
+
+def cell_zed_q():
+    img = new_layer()
+    # Spinning obsidian & crimson 3-blade razor shuriken
+    blades = []
+    for i in range(3):
+        a = i * (2 * math.pi / 3)
+        tip = (CX + math.cos(a) * 195, CY + math.sin(a) * 195)
+        mid1 = (CX + math.cos(a + 0.45) * 86, CY + math.sin(a + 0.45) * 86)
+        mid2 = (CX + math.cos(a - 0.35) * 58, CY + math.sin(a - 0.35) * 58)
+        blades.append([tip, mid1, (CX, CY), mid2])
+    img = add_pure_glow(img, lambda d: [d.polygon(b, fill=255) for b in blades], (235, 35, 62), 220, blur=18)
+    d = ImageDraw.Draw(img)
+    for b in blades:
+        d.polygon(b, fill=(36, 36, 46, 255), outline=(235, 58, 82, 255), width=8)
+    d.ellipse((CX - 34, CY - 34, CX + 34, CY + 34), fill=(210, 24, 48, 255), outline=(255, 200, 210, 255), width=6)
+    return img
+
+
+def cell_velkoz_q():
+    img = new_layer()
+    wake = [(466, CY), (295, CY - 82), (62, CY - 24), (125, CY), (62, CY + 24), (295, CY + 82)]
+    img = add_pure_glow(img, lambda d: d.polygon(wake, fill=255), (222, 58, 245), 230, blur=24)
+    d = ImageDraw.Draw(img)
+    d.polygon([(470, CY), (315, CY - 46), (145, CY), (315, CY + 46)], fill=(217, 70, 239, 250), outline=(248, 212, 255, 255), width=6)
+    d.ellipse((288, CY - 34, 366, CY + 34), fill=(255, 245, 255, 255))
+    draw_spark(d, 330, CY, 44, (255, 255, 255, 255))
+    return img
+
+
 def main():
     build_sheet("src/assets/vfx/ezreal_vfx_sheet.png", [cell_ezreal_q, cell_ezreal_w, cell_ezreal_e, cell_ezreal_r])
     build_sheet("src/assets/vfx/lux_vfx_sheet.png", [cell_lux_q, cell_lux_w, cell_lux_e, cell_snare_cage])
     build_sheet("src/assets/vfx/caster_vfx_sheet.png", [cell_thresh_q, cell_blitz_q, cell_morgana_q, cell_nidalee_q])
+    build_sheet("src/assets/vfx/phase17_vfx_sheet.png", [cell_ahri_q, cell_ahri_e, cell_zed_q, cell_velkoz_q])
 
 
 if __name__ == "__main__":

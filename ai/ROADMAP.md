@@ -64,7 +64,6 @@ Khi thực hiện refactor ở các phiên chat tiếp theo, hãy làm lần lư
 ## 3. Lộ Trình Mở Rộng Tính Năng Sau Khi Hoàn Tất Refactor (Phase 5 – Phase 17)
 
 > Toàn bộ kế hoạch mở rộng chi tiết đã được tách riêng thành tài liệu chuyên sâu tại **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)**, bao gồm:
-> - **Đã hoàn tất (Phase 5–16):** Sprite 2.5D auto-aligned, Con trỏ PNG chuẩn hotspot, Hextech Options 5 tab, 10 huy hiệu Rank PNG, Anti-Chain-CC & Thanh Tẩy (`Cleanse`), tái cân bằng sân đấu `1 Lính + 1 Tướng`, luồng 2 màn hình chuẩn League Client, chuẩn hóa kỹ năng LoL 1:1 & độ khó thuần theo `enemySkillsCast`, bộ 2.5D Skill VFX Sprite Sheets (`src/assets/vfx/`), Input Buffering `0.20s`, Offscreen Glow Cache thay `ctx.shadowBlur`, Swept Collision & Zero-GC.
-> - **Tương lai (Phase 17):** Thêm tướng mới (Ahri, Yasuo, Zed), bot rìa (Pyke, Xerath, Vel'Koz) và Telemetry phản xạ (`ms`).
+> - **Đã hoàn tất toàn bộ (Phase 5–17):** Sprite 2.5D auto-aligned, Con trỏ PNG chuẩn hotspot, Hextech Options 5 tab, 10 huy hiệu Rank PNG, Anti-Chain-CC & Thanh Tẩy (`Cleanse`), tái cân bằng sân đấu `1 Lính + 1 Tướng`, luồng 2 màn hình chuẩn League Client, chuẩn hóa kỹ năng LoL 1:1 & độ khó thuần theo `enemySkillsCast`, bộ 4 Skill VFX Sprite Sheets (`18` hiệu ứng), Input Buffering `0.20s`, Offscreen Glow Cache, Swept Collision, Zero-GC, 5 tướng Mid (Ezreal, Lux, Ahri, Yasuo, Zed), 8 bot rìa (thêm Pyke, Xerath, Vel'Koz), chế độ Flash-Only Drill & Telemetry phản xạ (`ms`).
 
 Hãy đọc [`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md) trước khi triển khai các Phase tiếp theo.

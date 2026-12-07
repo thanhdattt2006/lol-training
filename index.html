@@ -242,6 +242,18 @@
                         <span class="lcu-mode-sub">ĐƯỜNG GIỮA</span>
                         <span class="lcu-mode-title">Thực Chiến Mid</span>
                     </button>
+
+                    <!-- Chế độ 4: Flash-Only Drill -->
+                    <button type="button" class="lcu-mode-col mode-card" data-mode="flash_drill">
+                        <div class="lcu-mode-emblem">
+                            <svg viewBox="0 0 100 100" fill="none">
+                                <circle class="lcu-emblem-fill lcu-emblem-stroke" cx="50" cy="50" r="40" stroke-width="3.5" />
+                                <polygon class="lcu-emblem-stroke" points="56,18 32,54 48,54 42,82 68,44 52,44" stroke-width="3" />
+                            </svg>
+                        </div>
+                        <span class="lcu-mode-sub">PHẢN XẠ MS</span>
+                        <span class="lcu-mode-title">Flash Drill</span>
+                    </button>
                 </div>
 
                 <div class="lcu-mode-details">
@@ -307,11 +319,32 @@
                             <span class="lcu-champ-tile-name">Ezreal</span>
                         </button>
 
-                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="lux" title="Lux (5 HP) — Q: 1HP | W: +1 Giáp | E: 1HP | R: 2HP">
+                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="lux" title="Lux (5 HP) — Q: 2 mục tiêu | W: Boomerang Giáp | E: Cầu + E2 | R: 2HP">
                             <div class="lcu-champ-portrait-frame">
                                 <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Lux.png" alt="Lux" />
                             </div>
                             <span class="lcu-champ-tile-name">Lux</span>
+                        </button>
+
+                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="ahri" title="Ahri (5 HP) — Q: Cầu đi-về | W: Lửa Hồ Ly | E: Hôn Gió | R: Phi Hồ 3 nhịp">
+                            <div class="lcu-champ-portrait-frame">
+                                <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Ahri.png" alt="Ahri" />
+                            </div>
+                            <span class="lcu-champ-tile-name">Ahri</span>
+                        </button>
+
+                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="yasuo" title="Yasuo (5 HP) — Q: Bão Kiếm + Lốc | W: Tường Gió chặn đạn | E: Lướt | R: 2HP">
+                            <div class="lcu-champ-portrait-frame">
+                                <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Yasuo.png" alt="Yasuo" />
+                            </div>
+                            <span class="lcu-champ-tile-name">Yasuo</span>
+                        </button>
+
+                        <button type="button" class="lcu-champ-tile champ-select-card" data-champ="zed" title="Zed (5 HP) — Q: Phi Tiêu | W: Phân Thân đổi chỗ | E: Xoay Kiếm | R: 2+1HP">
+                            <div class="lcu-champ-portrait-frame">
+                                <img src="https://ddragon.leagueoflegends.com/cdn/16.22.1/img/champion/Zed.png" alt="Zed" />
+                            </div>
+                            <span class="lcu-champ-tile-name">Zed</span>
                         </button>
                     </div>
 
@@ -659,6 +692,18 @@
                 <div class="summary-stat-box">
                     <div class="s-label">Tốc Độ Tay (APM)</div>
                     <div id="go-apm" class="s-val">0</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Phản Xạ TB (ms)</div>
+                    <div id="go-reaction-ms" class="s-val">-- ms</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Xu Hướng Lách</div>
+                    <div id="go-dodge-bias" class="s-val">50% Trái / 50% Phải</div>
+                </div>
+                <div class="summary-stat-box">
+                    <div class="s-label">Khắc Tinh</div>
+                    <div id="go-nemesis" class="s-val">Chưa có</div>
                 </div>
             </div>
 

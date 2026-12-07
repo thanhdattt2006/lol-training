@@ -80,15 +80,23 @@ export const CombatResolver = {
         if (d <= hitThreshold) {
             this.resolveEnemyHit(area, area.damage, ctx);
         } else if (area.wasPlayerInside || d <= hitThreshold + dodgeRange) {
-            this.recordDodge(d <= hitThreshold + closeMargin, ctx);
+            this.recordDodge(d <= hitThreshold + closeMargin, ctx, area);
         }
     },
 
-    recordDodge(isCloseDodge, { player, stats }) {
+    recordDodge(isCloseDodge, { player, stats, telemetry = null }, hazard = null) {
         stats.dodgedCount++;
         stats.dodgeStreak++;
         if (stats.dodgeStreak > stats.maxDodgeStreak) {
             stats.maxDodgeStreak = stats.dodgeStreak;
+        }
+        if (telemetry) {
+            let side = 0;
+            if (hazard && typeof hazard.vx === 'number' && player) {
+                const cross = hazard.vx * (player.y - hazard.y) - hazard.vy * (player.x - hazard.x);
+                side = cross > 0 ? 1 : cross < 0 ? -1 : 0;
+            }
+            telemetry.recordDodge({ casterId: hazard?.casterId || null, side });
         }
 
         const pts = (isCloseDodge ? 80 : 40) + stats.dodgeStreak * (isCloseDodge ? 10 : 5);
@@ -109,9 +117,10 @@ export const CombatResolver = {
         eventBus.emit('player:dodged', { isCloseDodge, scoreDelta: pts, streak: stats.dodgeStreak });
     },
 
-    resolveEnemyHit(hazard, rawDamage, { player, stats }) {
+    resolveEnemyHit(hazard, rawDamage, { player, stats, telemetry = null }) {
         stats.hitsTaken++;
         stats.dodgeStreak = 0;
+        telemetry?.recordHit(hazard?.casterId || null);
         player.recentHitGraceTimer = 0.65;
 
         const dmg = player.takeDamage(rawDamage || 1);

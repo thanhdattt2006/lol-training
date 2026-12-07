@@ -6,7 +6,8 @@
 export const VFX_SHEETS = Object.freeze({
     ezreal: './src/assets/vfx/ezreal_vfx_sheet.png',
     lux: './src/assets/vfx/lux_vfx_sheet.png',
-    caster: './src/assets/vfx/caster_vfx_sheet.png'
+    caster: './src/assets/vfx/caster_vfx_sheet.png',
+    phase17: './src/assets/vfx/phase17_vfx_sheet.png'
 });
 
 export const VFX_SHEET_URLS = Object.freeze(Object.values(VFX_SHEETS));
@@ -31,7 +32,14 @@ export const VFX_SPRITES = Object.freeze({
     thresh_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 0, row: 0, width: 98, height: 80, offsetX: 6 }),
     blitz_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 1, row: 0, width: 96, height: 78, offsetX: 4 }),
     morgana_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 0, row: 1, width: 110, height: 86, offsetX: -8 }),
-    nidalee_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 1, row: 1, width: 146, height: 52, offsetX: -8 })
+    nidalee_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 1, row: 1, width: 146, height: 52, offsetX: -8 }),
+    pyke_q: Object.freeze({ sheetUrl: VFX_SHEETS.caster, col: 1, row: 1, width: 136, height: 54, offsetX: -4 }),
+
+    // --- Phase 17 VFX Sheet (2x2) ---
+    ahri_q: Object.freeze({ sheetUrl: VFX_SHEETS.phase17, col: 0, row: 0, width: 82, height: 82, spinSpeed: 6.5 }),
+    ahri_e: Object.freeze({ sheetUrl: VFX_SHEETS.phase17, col: 1, row: 0, width: 86, height: 76 }),
+    zed_q: Object.freeze({ sheetUrl: VFX_SHEETS.phase17, col: 0, row: 1, width: 72, height: 72, spinSpeed: 18.0 }),
+    velkoz_q: Object.freeze({ sheetUrl: VFX_SHEETS.phase17, col: 1, row: 1, width: 96, height: 68, offsetX: -6 })
 });
 
 export function getVfxSpriteConfig(key) {

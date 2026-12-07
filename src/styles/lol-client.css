@@ -88,7 +88,7 @@
 
 .lcu-mode-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     padding-bottom: 28px;
     border-bottom: 1px solid rgba(200, 170, 110, 0.28);
 }
@@ -475,9 +475,11 @@
     position: relative;
     z-index: 2;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    max-width: 390px;
+    gap: 16px 20px;
 }
 
 .lcu-champ-tile {

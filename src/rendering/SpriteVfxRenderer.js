@@ -138,5 +138,42 @@ export const SpriteVfxRenderer = {
         }
         ctx.restore();
         return true;
+    },
+
+    renderSpecialEffects(ctx, combatSystem, elapsedTime) {
+        for (let i = 0; i < (combatSystem.windWalls?.length || 0); i++) {
+            const w = combatSystem.windWalls[i];
+            ctx.save();
+            ctx.strokeStyle = 'rgba(144, 224, 239, 0.35)';
+            ctx.lineWidth = 22;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(w.x1, w.y1 - 18); ctx.lineTo(w.x2, w.y2 - 18); ctx.stroke();
+            ctx.strokeStyle = '#caf0f8';
+            ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(w.x1, w.y1 - 18); ctx.lineTo(w.x2, w.y2 - 18); ctx.stroke();
+            ctx.restore();
+        }
+        const sc = combatSystem.shadowClone;
+        if (sc) {
+            ctx.save();
+            ctx.translate(sc.x, sc.y);
+            ctx.strokeStyle = 'rgba(230, 57, 70, 0.85)';
+            ctx.fillStyle = 'rgba(20, 14, 24, 0.78)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(0, 0, 32, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(0, -34, 15, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ff2a55';
+            ctx.beginPath(); ctx.arc(0, -48, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        for (let i = 0; i < (combatSystem.damageOrbs?.length || 0); i++) {
+            const orb = combatSystem.damageOrbs[i];
+            if (!drawVfxCell(ctx, orb.visualStyle || 'ahri_q', { x: orb.x, y: orb.y - 22, angle: orb.angle, elapsedTime })) {
+                ctx.save();
+                ctx.fillStyle = orb.returning ? '#ffffff' : orb.color;
+                ctx.beginPath(); ctx.arc(orb.x, orb.y - 22, 16, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
     }
 };

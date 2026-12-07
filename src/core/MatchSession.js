@@ -11,6 +11,7 @@ import { getSummonerSpellConfig } from '../data/summoners.data.js';
 import { Champion } from '../entities/Champion.js';
 import { AISystem } from '../systems/AISystem.js';
 import { CombatSystem } from '../systems/CombatSystem.js';
+import { TelemetryTracker } from '../systems/TelemetryTracker.js';
 import { WaveSystem } from '../systems/WaveSystem.js';
 import { eventBus } from './EventBus.js';
 
@@ -38,6 +39,7 @@ export class MatchSession {
         this.waveSystem = new WaveSystem();
         this.aiSystem = new AISystem();
         this.combatSystem = new CombatSystem(this.waveSystem);
+        this.telemetry = new TelemetryTracker();
     }
 
     getSkillForSlot(slot) {
@@ -69,7 +71,8 @@ export class MatchSession {
             targetY,
             enemies: this.enemies,
             minions: this.minions,
-            stats: this.stats
+            stats: this.stats,
+            modeConfig: this.modeConfig
         });
     }
 
@@ -96,6 +99,7 @@ export class MatchSession {
         this.combatSystem.clear();
         this.waveSystem.reset();
         this.aiSystem.reset();
+        this.telemetry.reset();
 
         const champCfg = getChampionConfig(settingsStore.get().championId);
         this.player = new Champion(champCfg, { isPlayer: true });
@@ -159,6 +163,7 @@ export class MatchSession {
                 player: this.player,
                 diffState,
                 stats: this.stats,
+                telemetry: this.telemetry,
                 combatSystem: this.combatSystem
             });
             this.combatSystem.update(dt, {
@@ -166,6 +171,7 @@ export class MatchSession {
                 enemies: this.enemies,
                 minions: this.minions,
                 stats: this.stats,
+                telemetry: this.telemetry,
                 highGraphics: s.highGraphics
             });
         } else if (this.player) {

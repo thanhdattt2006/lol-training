@@ -5,6 +5,7 @@ import { drawBlitzcrank } from './drawBlitzcrank.js';
 import { drawThresh } from './drawThresh.js';
 import { drawNidalee } from './drawNidalee.js';
 import { drawYasuo, drawZed } from './drawLaneTargets.js';
+import { drawAhri, drawPyke, drawXerath, drawVelkoz } from './drawBossCasters.js';
 
 export { drawMinionArt } from './drawMinions.js';
 
@@ -12,12 +13,16 @@ export { drawMinionArt } from './drawMinions.js';
 export const CHAMPION_ART_RENDERERS = Object.freeze({
     ezreal: drawEzreal,
     lux: drawLux,
+    ahri: drawAhri,
+    yasuo: drawYasuo,
+    zed: drawZed,
     morgana: drawMorgana,
     blitzcrank: drawBlitzcrank,
     thresh: drawThresh,
     nidalee: drawNidalee,
-    yasuo: drawYasuo,
-    zed: drawZed
+    pyke: drawPyke,
+    xerath: drawXerath,
+    velkoz: drawVelkoz
 });
 
 /** Render a champion or target bot by ID, falling back cleanly if an ID is unknown. */

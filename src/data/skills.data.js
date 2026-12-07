@@ -3,8 +3,10 @@
  */
 
 import { getSpellIcon } from '../config/ddragon.js';
+import { EXTRA_SKILLS } from './extraSkills.data.js';
 
 export const SKILLS = Object.freeze({
+    ...EXTRA_SKILLS,
     // --- EZREAL ---
     ezreal_q: {
         id: 'ezreal_q',

@@ -51,6 +51,11 @@ export class LinearProjectile {
         this.pullStopOffset = opts.pullStopOffset ?? 76;
         this.tugDuration = opts.tugDuration ?? 1.35;
         this.tugSpeed = opts.tugSpeed ?? 315;
+        this.splitAngle = opts.splitAngle ?? 0;
+        this.splitRange = opts.splitRange ?? 440;
+        this.splitSpeed = opts.splitSpeed ?? 840;
+        this.hasSplit = Boolean(opts.hasSplit);
+        this.casterId = opts.casterEntity?.champId ?? opts.casterId ?? null;
         this.skillName = opts.skillName ?? '';
 
         this.hitEntities = new Set();
@@ -85,6 +90,7 @@ export class GroundZone {
         this.appliesMark = Boolean(opts.appliesMark);
         this.markBonusDamage = opts.markBonusDamage ?? 1;
         this.markDuration = opts.markDuration ?? 4.5;
+        this.casterId = opts.casterEntity?.champId ?? opts.casterId ?? null;
         this.skillName = opts.skillName ?? '';
         this.wasPlayerInside = false;
     }
@@ -118,6 +124,7 @@ export class LaserBeam {
         this.appliesMark = Boolean(opts.appliesMark);
         this.markBonusDamage = opts.markBonusDamage ?? 1;
         this.markDuration = opts.markDuration ?? 4.5;
+        this.casterId = opts.casterEntity?.champId ?? opts.casterId ?? null;
         this.skillName = opts.skillName ?? '';
         this.wasPlayerInside = false;
     }

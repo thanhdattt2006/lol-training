@@ -92,6 +92,11 @@ export class InputManager {
             if (hovered && state.modeConfig?.allowPlayerOffensiveSkills) {
                 this.onTryAutoAttack(hovered);
             } else if (state.player) {
+                if (state.modeConfig?.lockMovement) {
+                    eventBus.emit('floatingText', { x: state.player.x, y: state.player.y - 52, text: 'FLASH-ONLY: CHỈ DÙNG TỐC BIẾN!', color: '#ffe64d', isBig: false });
+                    return;
+                }
+                state.telemetry?.onPlayerEvasionInput();
                 state.player.setMoveTarget(worldPt.x, worldPt.y);
                 eventBus.emit('vfx:clickIndicator', { x: worldPt.x, y: worldPt.y, isAttackMove: false });
                 eventBus.emit('audio:play', { type: 'moveClick' });
@@ -176,10 +181,15 @@ export class InputManager {
         if (!state.modeConfig?.allowPlayerOffensiveSkills && (slot === 'Q' || slot === 'W' || slot === 'R')) {
             eventBus.emit('floatingText', {
                 x: state.player.x, y: state.player.y - 50,
-                text: 'CHẾ ĐỘ NÉ CHIÊU: CHỈ DÙNG E & D/F!', color: '#ff9f1c', isBig: false
+                text: state.modeConfig?.lockMovement ? 'FLASH-ONLY: CHỈ DÙNG D/F!' : 'CHẾ ĐỘ NÉ CHIÊU: CHỈ DÙNG E & D/F!', color: '#ff9f1c', isBig: false
             });
             return;
         }
+        if (state.modeConfig?.lockMovement && slot === 'E') {
+            eventBus.emit('floatingText', { x: state.player.x, y: state.player.y - 50, text: 'FLASH-ONLY: CHỈ DÙNG TỐC BIẾN (D/F)!', color: '#ffe64d', isBig: false });
+            return;
+        }
+        if (slot === 'D' || slot === 'F' || slot === 'E' || slot === 'R') state.telemetry?.onPlayerEvasionInput();
         if (state.combatSystem?.hasRecastableSkill(slot)) {
             this.onExecuteSkill(slot, worldPt.x, worldPt.y);
             return;

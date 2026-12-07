@@ -94,7 +94,7 @@ export class AISystem {
     /**
      * Điều phối xả chiêu dựa trên khoảng cách thực tế (tether spacing) & đếm `enemySkillsCast`.
      */
-    updateHazardSpawner(dt, { modeConfig, casters, player, diffState = null, stats = null, combatSystem }) {
+    updateHazardSpawner(dt, { modeConfig, casters, player, diffState = null, stats = null, telemetry = null, combatSystem }) {
         if (!modeConfig?.spawnEnemyHazards || casters.length === 0 || !player) return;
 
         this.hazardTimer -= dt;
@@ -140,7 +140,7 @@ export class AISystem {
         this.hazardTimer = profile.hazardInterval;
 
         const aim = this.computePredictiveAim(player, chosen.caster, spell);
-        combatSystem.spawnEnemySpell(chosen.caster, spell, aim.x, aim.y, 1.0, 1.0);
+        combatSystem.spawnEnemySpell(chosen.caster, spell, aim.x, aim.y, 1.0, 1.0, telemetry);
         if (stats) stats.enemySkillsCast = (stats.enemySkillsCast || 0) + 1;
     }
 

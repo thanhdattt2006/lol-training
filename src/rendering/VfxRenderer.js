@@ -87,6 +87,7 @@ export class VfxRenderer {
     }
 
     static renderProjectilesAndEffects(ctx, combatSystem, elapsedTime, player = null) {
+        SpriteVfxRenderer.renderSpecialEffects(ctx, combatSystem, elapsedTime);
         if (player?.activeTether) {
             const t = player.activeTether;
             SpriteVfxRenderer.drawChain(ctx, t.anchorX, t.anchorY - 26, player.x, player.y - 24, t.style);

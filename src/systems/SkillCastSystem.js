@@ -4,9 +4,10 @@
 
 import { eventBus } from '../core/EventBus.js';
 import { CollisionSystem } from './CollisionSystem.js';
+import { ExtraSkillExecutor } from './ExtraSkillExecutor.js';
 
 export const SkillCastSystem = {
-    executeSkillSlot({ player, slot, skill, targetX, targetY, enemies, minions, stats, combatSystem }) {
+    executeSkillSlot({ player, slot, skill, targetX, targetY, enemies, minions, stats, modeConfig, combatSystem }) {
         if (!player || player.hp <= 0 || !skill) return false;
 
         if (combatSystem.tryRecastSkill(slot, { player, enemies, minions, stats })) {
@@ -17,19 +18,30 @@ export const SkillCastSystem = {
         if (player.cooldowns[slot] > 0) return false;
         if (player.castLockTimer > 0 && slot !== 'D' && slot !== 'F') return false;
 
-        if ((player.rootTimer > 0 || player.activeTether) && (skill.type === 'blink_homing' || skill.type === 'instant_blink')) {
+        const isMobility = skill.type === 'blink_homing' || skill.type === 'instant_blink' || skill.type === 'multi_dash_homing' || skill.type === 'dash_damage';
+        if ((player.rootTimer > 0 || player.activeTether) && isMobility) {
             eventBus.emit('floatingText', { x: player.x, y: player.y - 50, text: 'ĐANG BỊ KHỐNG CHẾ!', color: '#ff4d6d', isBig: false });
             return false;
         }
-        if (player.mp < skill.manaCost) {
+        const effMana = (skill.type === 'multi_dash_homing' && player.rChargesLeft > 0) ? 0 : skill.manaCost;
+        if (player.mp < effMana) {
             eventBus.emit('floatingText', { x: player.x, y: player.y - 50, text: 'HẾT MANA!', color: '#54a0ff', isBig: false });
             return false;
         }
 
-        player.mp -= skill.manaCost;
-        player.cooldowns[slot] = skill.cooldown;
-        player.maxCooldowns[slot] = skill.cooldown;
+        const effCd = (skill.type === 'instant_blink' && modeConfig?.flashCooldownOverride)
+            ? modeConfig.flashCooldownOverride : skill.cooldown;
+        player.mp -= effMana;
+        player.cooldowns[slot] = effCd;
+        player.maxCooldowns[slot] = effCd;
         eventBus.emit('skill:executed', { slot });
+
+        if (ExtraSkillExecutor.canHandle(skill)) {
+            return ExtraSkillExecutor.execute({
+                player, slot, skill, targetX, targetY, enemies, minions, stats, combatSystem,
+                blinkTowards: this.blinkTowards.bind(this)
+            });
+        }
 
         if (skill.type === 'instant_blink') {
             this.blinkTowards(player, targetX, targetY, skill.range, '#ffe64d', '#ffe64d', combatSystem);

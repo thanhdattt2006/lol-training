@@ -7,11 +7,18 @@ import { CollisionSystem } from './CollisionSystem.js';
 
 export const SkillCastSystem = {
     executeSkillSlot({ player, slot, skill, targetX, targetY, enemies, minions, stats, combatSystem }) {
-        if (!player || player.hp <= 0 || !skill || player.cooldowns[slot] > 0) return false;
+        if (!player || player.hp <= 0 || !skill) return false;
+
+        if (combatSystem.tryRecastSkill(slot, { player, enemies, minions, stats })) {
+            eventBus.emit('skill:executed', { slot });
+            return true;
+        }
+
+        if (player.cooldowns[slot] > 0) return false;
         if (player.castLockTimer > 0 && slot !== 'D' && slot !== 'F') return false;
 
-        if (player.rootTimer > 0 && (skill.type === 'blink_homing' || skill.type === 'instant_blink')) {
-            eventBus.emit('floatingText', { x: player.x, y: player.y - 50, text: 'ĐANG BỊ TRÓI!', color: '#ff4d6d', isBig: false });
+        if ((player.rootTimer > 0 || player.activeTether) && (skill.type === 'blink_homing' || skill.type === 'instant_blink')) {
+            eventBus.emit('floatingText', { x: player.x, y: player.y - 50, text: 'ĐANG BỊ KHỐNG CHẾ!', color: '#ff4d6d', isBig: false });
             return false;
         }
         if (player.mp < skill.manaCost) {
@@ -45,6 +52,17 @@ export const SkillCastSystem = {
             combatSystem.spawnBurstParticles(player.x, player.y - 20, skill.color, 16, 1.0);
             eventBus.emit('audio:play', { type: 'skillCast', slot: 'W' });
             eventBus.emit('floatingText', { x: player.x, y: player.y - 55, text: `+${skill.shieldAmount} GIÁP ẢO!`, color: '#e0fbfc', isBig: false });
+            return true;
+        }
+        if (skill.type === 'boomerang_shield') {
+            player.faceTowards(targetX, targetY);
+            eventBus.emit('audio:play', { type: 'skillCast', slot });
+            player.startCast(skill.castTime, skill.name, slot, () => {
+                player.addShield(skill.shieldAmount, skill.shieldDuration, skill.maxShield || 2);
+                combatSystem.spawnBoomerang({ ...skill, x: player.x, y: player.y, targetX, targetY });
+                combatSystem.spawnBurstParticles(player.x, player.y - 20, skill.color, 14, 0.95);
+                eventBus.emit('floatingText', { x: player.x, y: player.y - 55, text: `+${skill.shieldAmount} GIÁP ẢO!`, color: '#e0fbfc', isBig: false });
+            });
             return true;
         }
         if (skill.type === 'cleanse') {
@@ -95,14 +113,9 @@ export const SkillCastSystem = {
             if (target) {
                 stats.skillsCast++;
                 combatSystem.spawnHomingBolt({
-                    x: player.x,
-                    y: player.y,
-                    targetEntity: target,
-                    speed: skill.speed,
-                    damage: skill.damage,
-                    color: skill.secondaryColor,
-                    detonatesMark: skill.detonatesMark,
-                    label: 'E'
+                    x: player.x, y: player.y, targetEntity: target,
+                    speed: skill.speed, damage: skill.damage, color: skill.secondaryColor,
+                    detonatesMark: skill.detonatesMark, label: 'E'
                 });
             }
         });
@@ -111,13 +124,8 @@ export const SkillCastSystem = {
     spawnDirectionalSkill(player, skill, targetX, targetY, combatSystem) {
         if (skill.type === 'linear_projectile' || skill.type === 'linear_wave') {
             combatSystem.spawnLinearProjectile({
-                ...skill,
-                x: player.x,
-                y: player.y,
-                targetX,
-                targetY,
-                isPlayerOwned: true,
-                skillName: skill.name
+                ...skill, x: player.x, y: player.y, targetX, targetY,
+                isPlayerOwned: true, skillName: skill.name
             });
             return;
         }
@@ -128,24 +136,17 @@ export const SkillCastSystem = {
             const clamped = Math.min(dist, skill.range);
             combatSystem.spawnGroundZone({
                 ...skill,
+                startX: player.x, startY: player.y,
                 x: player.x + (dist > 1 ? (dx / dist) * clamped : 0),
                 y: player.y + (dist > 1 ? (dy / dist) * clamped : 0),
-                isPlayerOwned: true,
-                skillName: skill.name
+                isPlayerOwned: true, skillName: skill.name
             });
             return;
         }
         if (skill.type === 'instant_laser') {
             combatSystem.spawnLaserBeam({
-                ...skill,
-                x: player.x,
-                y: player.y,
-                targetX,
-                targetY,
-                length: skill.range,
-                delay: 0.14,
-                isPlayerOwned: true,
-                skillName: skill.name
+                ...skill, x: player.x, y: player.y, targetX, targetY,
+                length: skill.range, delay: 0.14, isPlayerOwned: true, skillName: skill.name
             });
         }
     },
@@ -158,17 +159,12 @@ export const SkillCastSystem = {
             player.stopMovement();
             player.faceTowards(targetUnit.x, targetUnit.y);
             if (player.autoAttackCooldown <= 0) {
-                player.autoAttackCooldown = 1 / player.config.attackSpeed;
+                player.autoAttackCooldown = 1 / player.getCurrentAttackSpeed();
                 eventBus.emit('audio:play', { type: 'attackMoveClick' });
                 combatSystem.spawnHomingBolt({
-                    x: player.x,
-                    y: player.y,
-                    targetEntity: targetUnit,
-                    speed: 960,
-                    damage: player.config.attackDamage || 1,
-                    color: '#ffe066',
-                    detonatesMark: true,
-                    label: 'AA'
+                    x: player.x, y: player.y, targetEntity: targetUnit,
+                    speed: 960, damage: player.config.attackDamage || 1,
+                    color: '#ffe066', detonatesMark: true, label: 'AA'
                 });
             }
         } else {
@@ -182,19 +178,9 @@ export const SkillCastSystem = {
         eventBus.emit('audio:play', { type: 'attackMoveClick' });
 
         const bestUnit = CollisionSystem.findBestAutoAttackTarget(
-            player.x,
-            player.y,
-            targetX,
-            targetY,
-            player.attackRange,
-            enemies,
-            minions,
-            prioritizeCursor
+            player.x, player.y, targetX, targetY, player.attackRange, enemies, minions, prioritizeCursor
         );
-        if (bestUnit) {
-            this.tryAutoAttack({ player, targetUnit: bestUnit, combatSystem });
-        } else {
-            player.setMoveTarget(targetX, targetY);
-        }
+        if (bestUnit) this.tryAutoAttack({ player, targetUnit: bestUnit, combatSystem });
+        else player.setMoveTarget(targetX, targetY);
     }
 };

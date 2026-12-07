@@ -136,7 +136,7 @@ export class GameEngine {
         this.lobby.showMatchScreen();
         this.session.start(modeId);
         this.hud.updateAbilityBar();
-        this.hud.update(this.session.player, this.session.stats, this.session.modeConfig);
+        this.hud.update(this.session.player, this.session.stats, this.session.modeConfig, this.session.combatSystem);
     }
 
     returnToLobby() {
@@ -195,7 +195,7 @@ export class GameEngine {
 
         if (this.session.isRunning) {
             this.floatingTexts.update(dt, this.camera);
-            this.hud.update(this.session.player, this.session.stats, this.session.modeConfig);
+            this.hud.update(this.session.player, this.session.stats, this.session.modeConfig, this.session.combatSystem);
             this.minimapRenderer.render({
                 player: this.session.player, enemies: this.session.enemies,
                 minions: this.session.minions, perimeterCasters: this.session.perimeterCasters

@@ -17,7 +17,10 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 | **Phase 11** | Tái cân bằng tốc độ chuẩn **tỉ lệ LoL (`0.54×`)**, mở rộng Arena, **1 Lính + 1 Tướng** & **1 thang độ khó tăng dần** | Số liệu LoL Wiki (`hitbox 65u → 35px`) | `difficultyCurve.js`, `constants.js`, `champions.data.js`, `skills.data.js`, `perimeterCasters.data.js`, `WaveSystem.js`, `AISystem.js`, `SkillCastSystem.js`, `HudController.js` |
 | **Phase 12** | Luồng 2 màn hình chuẩn **League Client**: Màn Chọn Chế Độ (`choose_mode.png`) $\rightarrow$ Màn Chọn Tướng (`choose_champion.png`) sạch tính năng thừa | [`src/assets/sample/choose_mode.png`](../src/assets/sample/choose_mode.png), [`choose_champion.png`](../src/assets/sample/choose_champion.png) | `index.html`, `src/styles/lol-client.css`, `LobbyController.js`, `DraftSummonerPicker.js`, `SettingsModalController.js` |
 | **Phase 13** | Pipeline **2.5D Painted Sprite Sheet (Nano Pro + Python Auto-Align)** mượt cho toàn bộ Tướng & Lính | [`src/assets/character/ezreal_sheet.png`](../src/assets/character/ezreal_sheet.png) | `tools/align_spritesheet.py`, `SpriteCharacterRenderer.js`, `EntityRenderer.js`, `src/assets/character/` |
-| **Phase 14** | Thêm Tướng mới, Boss vòng ngoài & Chế độ luyện tập chuyên sâu | *Dựa trên Data Registry hiện có* | `src/data/`, `src/rendering/champions/`, `MatchSession.js` |
+| **Phase 14** | Chuẩn Hóa **Kỹ Năng LoL 1:1** (Thresh Q, Blitz Q, Lux Q/W/E/R, Nidalee Q, Ezreal Passive) & **Độ Khó Theo `enemySkillsCast`** | LoL Wiki Official Stats (`0.54×` scale) | `difficultyCurve.js`, `perimeterCasters.data.js`, `skills.data.js`, `TetherSystem.js`, `AISystem.js`, `CombatSystem.js`, `SkillCastSystem.js` |
+| **Phase 15** | Bộ **2.5D Skill VFX Sprite Sheets** (`src/assets/vfx/`) & Hoàn Tất `nidalee_sheet.png` | `src/assets/vfx/*.png`, `nidalee_sheet.png` | `tools/align_spritesheet.py`, `vfxSprites.data.js`, `SpriteVfxRenderer.js`, `VfxRenderer.js`, `AssetLoader.js` |
+| **Phase 16** | **Tối Ưu 144 FPS & Cảm Giác Combo**: Input Buffering `0.20s`, Offscreen Glow Cache, Swept Collision & Zero-GC | Engine Profiling & Chromium Canvas2D | `InputManager.js`, `Champion.js`, `GlowSpriteCache.js`, `VfxRenderer.js`, `CollisionSystem.js`, `SceneRenderer.js` |
+| **Phase 17** | Thêm Tướng mới (Ahri, Yasuo, Zed), Boss vòng ngoài (Pyke, Xerath, Vel'Koz) & Telemetry phản xạ (`ms`) | *Dựa trên Data Registry hiện có* | `src/data/`, `src/rendering/champions/`, `MatchSession.js`, `LobbyController.js` |
 
 ---
 
@@ -193,12 +196,59 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 
 ---
 
-## Phase 14: Mở Rộng Nội Dung Gameplay & Luyện Phản Xạ Chuyên Sâu *(Tương lai)*
+## Phase 14: Chuẩn Hóa Kỹ Năng LoL 1:1 & Độ Khó Thuần Theo Số Skill Bot Đã Cast (`enemySkillsCast`) *(Đã hoàn tất)*
 
-- [ ] **14.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
+### Mục tiêu
+- Trả lại đúng bản chất cơ chế, thời gian cast (`castTime`/`windup`), tốc độ đạn và tầm kỹ năng (`range` quy đổi chuẩn `0.54×` từ LoL Wiki) cho toàn bộ 5 Bot vòng ngoài và 2 tướng người chơi (`Ezreal`, `Lux`).
+- Đổi độ khó sang tăng **tần suất ra chiêu (`hazardInterval`) & số chiêu đồng thời (`maxSimultaneousHazards`) thuần túy dựa trên số kỹ năng bot đã tung (`enemySkillsCast`)** — bất biến với điểm số, cách né hay thời gian trôi, giữ nguyên 100% tốc độ đạn & thời gian cast chuẩn LoL.
+
+### Checklist Triển Khai
+- [x] **14.1. Độ khó `Cast-Count Tempo Scaling` ([`difficultyCurve.js`](../src/config/difficultyCurve.js), [`MatchSession.js`](../src/core/MatchSession.js), [`HudController.js`](../src/ui/HudController.js)):**
+  - Đã chuyển `getDifficultyState({ enemySkillsCast, playerSkillsCast, usePlayerCasts })` tính bậc cường độ `Cấp 1 → 10` (`hazardInterval: 2.35s → 0.68s`, `maxSimultaneousHazards: 1 → 4`) thuần theo `stats.enemySkillsCast`, giữ cố định `hazardSpeedMult = 1.0` & `windupMult = 1.0`.
+  - Đã cập nhật Top HUD `#top-intensity` hiển thị trực quan `Cấp X • Y Chiêu` (chế độ `Tập Xài Skill` tăng độ lách của bot mục tiêu theo số chiêu người chơi đã tung).
+- [x] **14.2. Chuẩn hóa 5 Tướng Địch Vòng Ngoài & Tether/Range Spacing ([`perimeterCasters.data.js`](../src/data/perimeterCasters.data.js), [`PerimeterCaster.js`](../src/entities/PerimeterCaster.js), [`TetherSystem.js`](../src/systems/TetherSystem.js), [`AISystem.js`](../src/systems/AISystem.js)):**
+  - **Thresh `Q` (*Án Tử*):** Windup `0.50s` **giấu hướng** (không xoay mặt, ẩn mũi tên vàng trên đất), `range: 620`, `speed: 1020`, `radius: 38`; trúng đích gắn dây xích `1.35s` và **giật kéo mượt 2 nhịp (`2 tugs`)** về phía Thresh (bấm `Thanh Tẩy` cắt đứt xích ngay).
+  - **Blitzcrank `Q` (*Bàn Tay Hỏa Tiễn*):** `windup: 0.25s`, `range: 625`, `speed: 970`, `radius: 38`; trúng đích **kéo trượt tốc độ cao (`1450 px/s`)** về sát trước mặt Blitzcrank (giới hạn an toàn trong Arena).
+  - **Morgana `Q` (*Khóa Bóng Tối*):** `windup: 0.25s`, `range: 710`, `speed: 650`, `radius: 38`, trói `1.25s`.
+  - **Nidalee `Q` (*Phóng Lao*):** `windup: 0.25s`, `range: 820`, `speed: 700`, hitbox mũi lao mảnh `radius: 20`, sát thương `2 HP` ở tầm xa (`> 480 px`).
+  - **Lux Địch `Q / E / R`:** `Q` (`range: 680`, `speed: 650`), `E` **bay quả cầu từ vị trí Lux tới điểm rơi (`650 px/s`)** tạo vùng làm chậm trước khi nổ, `R` tụ đúng `1.00s`, `radius: 42`.
+  - `AISystem` chọn bot & chiêu dựa trên khoảng cách thật (`dist <= range * 0.96`) để luyện **Tether / Spacing**, và tăng `stats.enemySkillsCast++` mỗi lần bot tung chiêu.
+- [x] **14.3. Chuẩn hóa Bộ Kỹ Năng Người Chơi (`Ezreal` & `Lux` — [`skills.data.js`](../src/data/skills.data.js), [`SkillCastSystem.js`](../src/systems/SkillCastSystem.js), [`Projectile.js`](../src/entities/Projectile.js), [`CombatSystem.js`](../src/systems/CombatSystem.js)):**
+  - **Ezreal:** Chuẩn hóa tầm & tốc độ `Q/W/E/R` (`R` tụ `1.00s`); bổ sung **Nội tại Pháp Lực Gia Tăng** (`+10%` tốc đánh mỗi lần chiêu trúng đích, tối đa `5 stack = +50%` trong `6s`, hiện số stack trên `#hud-passive-stacks`).
+  - **Lux `Q`:** Xuyên qua mục tiêu đầu tiên và trói tối đa **2 mục tiêu (`maxTargets: 2`)**.
+  - **Lux `W`:** Ném **gậy ánh sáng boomerang (`620 px`)** bay đi rồi quay ngược về vị trí thực của Lux — nhận `+1 Giáp` lúc ném và `+1 Giáp` (tối đa `2 ô`) khi hứng gậy quay về.
+  - **Lux `E`:** Bay thành quả cầu ánh sáng (`650 px/s`) tới điểm chỉ định, làm chậm mục tiêu trong vùng và cho phép **bấm `E` lần 2 (`Recast E2`, hỗ trợ xếp hàng ngay khi cầu đang bay) để kích nổ ngay**.
+  - **Lux `R`:** Tụ đúng `1.00s`, tia chuẩn `radius: 42`, kích nổ dấu ấn Chói Lòa cũ rồi gắn lại dấu ấn mới.
+
+---
+
+## Phase 15: Bộ 2.5D Skill VFX Sprite Sheets & Hoàn Tất `nidalee_sheet.png`
+
+- [ ] **15.1. Mở rộng [`tools/align_spritesheet.py`](../tools/align_spritesheet.py) với chế độ `--mode vfx`:**
+  - Tách nền, giữ rìa hào quang bán trong suốt và căn chuẩn **trọng tâm quang học `(0.5, 0.5)`** cho đạn xoay 360°.
+- [ ] **15.2. Sản xuất & Tích hợp Sprite Sheet Kỹ Năng (`src/assets/vfx/`) + `nidalee_sheet.png`:**
+  - Tạo & căn chỉnh `ezreal_vfx_sheet.png`, `lux_vfx_sheet.png`, `caster_vfx_sheet.png` cùng `src/assets/character/nidalee_sheet.png` (đạt 10/10 nhân vật dùng Sprite Sheet).
+  - Xây dựng `src/data/vfxSprites.data.js` & `src/rendering/SpriteVfxRenderer.js`, tích hợp vào `VfxRenderer.js` & `AssetLoader.js` (vẽ chuỗi mắt xích lặp lại cho Thresh/Blitz và lồng trói sáng/tối khi dính CC).
+
+---
+
+## Phase 16: Tối Ưu 144 FPS & Cảm Giác Combo (Input Buffer + Glow Cache + Swept Collision)
+
+- [ ] **16.1. Input Buffering `0.20s` ([`InputManager.js`](../src/core/InputManager.js), [`Champion.js`](../src/entities/Champion.js), [`Engine.js`](../src/core/Engine.js)):**
+  - Lưu lệnh kỹ năng/di chuyển bấm trong `0.20s` cuối của `castLockTimer` để tự kích hoạt ngay frame đầu sau khi mở khóa (combo `W→Q`, `E→Q` không bị nuốt phím).
+- [ ] **16.2. Gỡ bỏ `ctx.shadowBlur` bằng Offscreen `GlowSpriteCache` & Zero-GC:**
+  - Thay toàn bộ `ctx.shadowBlur` trong vòng lặp vẽ VFX/hạt nổ bằng radial glow sprite tạo sẵn, loại bỏ cấp phát mảng/object mỗi frame trong `CombatSystem` và `SceneRenderer`.
+- [ ] **16.3. Swept Segment-Circle Collision ([`CollisionSystem.js`](../src/systems/CollisionSystem.js)):**
+  - Kiểm tra va chạm theo đoạn thẳng `(prevX, prevY) → (x, y)` đảm bảo mũi lao Nidalee mảnh `20 px` không bao giờ xuyên hitbox ngay cả ở khóa `30 FPS`.
+
+---
+
+## Phase 17: Mở Rộng Kho Tướng Mid, Boss Vòng Ngoài & Telemetry Phản Xạ *(Tương lai)*
+
+- [ ] **17.1. Mở rộng Kho Tướng Người Chơi (5 HP):**
   - Thêm **Ahri** (*Q Quả Cầu Ma Thuật 1 HP đi-về, W 1 HP, E Hôn Gió 1 HP + Khống chế, R Phi Hồ 3 lần lướt 1 HP*), **Yasuo** (*Q Bão Kiếm, W Tường Gió chặn đạn của 5 tướng vòng ngoài*) và **Zed** (*W Phân Thân + Q Phi Tiêu*).
-- [ ] **14.2. Mở rộng Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
+- [ ] **17.2. Mở rộng Tướng Địch Đi Tuần Vòng Ngoài (ẩn trong Bụi Cỏ Bờ Sông):**
   - Thêm **Pyke** (*Q Đâm Lao Kéo*), **Xerath** (*Q Xung Kích Năng Lượng xuyên xa có tia cảnh báo*) và **Vel'Koz** (*Q Phân Hạch Plasma tách góc 90°*), tự động áp dụng cơ chế ẩn thân khi đi vào `BUSH_ZONES`.
-- [ ] **14.3. Chế độ Luyện Phản Xạ Đặc Biệt & Phân Tích Dữ Liệu:**
+- [ ] **17.3. Chế độ Luyện Phản Xạ Đặc Biệt & Phân Tích Dữ Liệu:**
   - **Flash-Only Drill:** Khóa chuột phải di chuyển, luyện phản xạ Tốc Biến (`D`/`F`) né chiêu tốc độ cao.
   - **Dodge Heatmap & Telemetry:** Thống kê xu hướng lách trái/phải, thời gian phản xạ trung bình (ms) sau khi hoàn thành ván đấu ở `#gameover-modal`.

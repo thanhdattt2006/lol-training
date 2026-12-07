@@ -44,7 +44,7 @@ export function renderPerimeterCaster(ctx, pc, elapsedTime) {
         isCasting ? 3.2 : 2
     );
 
-    if (isCasting) {
+    if (isCasting && !pc.hideAimDuringWindup) {
         ctx.save();
         ctx.rotate(pc.facingAngle);
         ctx.fillStyle = 'rgba(255, 190, 11, 0.78)';

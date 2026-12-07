@@ -18,7 +18,7 @@ export function renderSkillIndicator(ctx, player, targetX, targetY, skill) {
         ctx.stroke();
     }
 
-    if (skill.type === 'linear_projectile' || skill.type === 'linear_wave' || skill.type === 'instant_laser') {
+    if (skill.type === 'linear_projectile' || skill.type === 'linear_wave' || skill.type === 'instant_laser' || skill.type === 'boomerang_shield') {
         const angle = Math.atan2(targetY - player.y, targetX - player.x);
         const len = skill.range;
         const halfW = skill.radius || 32;

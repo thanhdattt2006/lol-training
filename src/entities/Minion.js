@@ -28,6 +28,8 @@ export class Minion {
 
         this.hitFlashTimer = 0;
         this.rootTimer = 0;
+        this.slowTimer = 0;
+        this.slowMultiplier = 0;
         this.markedTimer = 0;
         this.markBonusDamage = 0;
     }
@@ -41,6 +43,11 @@ export class Minion {
 
     applyRoot(duration) {
         this.rootTimer = Math.max(this.rootTimer, duration);
+    }
+
+    applySlow(multiplier, duration) {
+        this.slowMultiplier = Math.max(this.slowMultiplier, multiplier);
+        this.slowTimer = Math.max(this.slowTimer, duration);
     }
 
     applyMark(duration, bonus) {
@@ -59,6 +66,10 @@ export class Minion {
     update(dt) {
         if (this.hitFlashTimer > 0) this.hitFlashTimer = Math.max(0, this.hitFlashTimer - dt);
         if (this.rootTimer > 0) this.rootTimer = Math.max(0, this.rootTimer - dt);
+        if (this.slowTimer > 0) {
+            this.slowTimer = Math.max(0, this.slowTimer - dt);
+            if (this.slowTimer === 0) this.slowMultiplier = 0;
+        }
         if (this.markedTimer > 0) this.markedTimer = Math.max(0, this.markedTimer - dt);
 
         if (this.rootTimer > 0) return;
@@ -76,7 +87,8 @@ export class Minion {
         const dy = this.targetY - this.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 2) {
-            const step = Math.min(dist, this.moveSpeed * dt);
+            const effSpeed = this.moveSpeed * (this.slowTimer > 0 ? Math.max(0.25, 1 - this.slowMultiplier) : 1);
+            const step = Math.min(dist, effSpeed * dt);
             this.x += (dx / dist) * step;
             this.y += (dy / dist) * step;
             this.walkCycle += dt * 9;

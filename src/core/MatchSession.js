@@ -16,9 +16,9 @@ import { eventBus } from './EventBus.js';
 
 function createEmptyStats() {
     return {
-        score: 0, timeSurvived: 0, intensityTier: 1, dodgedCount: 0, closeDodgeCount: 0,
-        dodgeStreak: 0, maxDodgeStreak: 0, hitsTaken: 0,
-        skillsCast: 0, skillsHit: 0, botsKilled: 0, minionsKilled: 0
+        score: 0, timeSurvived: 0, intensityTier: 1, enemySkillsCast: 0,
+        dodgedCount: 0, closeDodgeCount: 0, dodgeStreak: 0, maxDodgeStreak: 0,
+        hitsTaken: 0, skillsCast: 0, skillsHit: 0, botsKilled: 0, minionsKilled: 0
     };
 }
 
@@ -116,7 +116,11 @@ export class MatchSession {
     step(dt, s) {
         if (this.isRunning && !this.isPaused && this.player) {
             this.stats.timeSurvived += dt;
-            const diffState = getDifficultyState(this.stats.timeSurvived, this.stats.score);
+            const diffState = getDifficultyState({
+                enemySkillsCast: this.stats.enemySkillsCast,
+                playerSkillsCast: this.stats.skillsCast,
+                usePlayerCasts: !this.modeConfig?.spawnEnemyHazards
+            });
             this.stats.intensityTier = diffState.tier;
             this.player.level = Math.min(18, 1 + Math.floor(this.stats.score / 500));
             this.player.update(dt, { shouldTickCooldowns: true });
@@ -138,8 +142,7 @@ export class MatchSession {
                 casters: this.perimeterCasters,
                 player: this.player,
                 diffState,
-                timeSurvived: this.stats.timeSurvived,
-                score: this.stats.score,
+                stats: this.stats,
                 combatSystem: this.combatSystem
             });
             this.combatSystem.update(dt, {

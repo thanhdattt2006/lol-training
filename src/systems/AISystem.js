@@ -1,13 +1,13 @@
 /**
  * Hệ thống Trí tuệ Nhân tạo (AI System):
  * - Tướng mục tiêu Đường Giữa (Yasuo/Zed): Jiggle-step & Sidestep vuông góc 90° khi né đạn.
- * - 5 Tướng Vòng Ngoài: Tuần tra vòng tròn, phát hiện Bụi Cỏ (Bush Stealth) & điều phối niệm chiêu.
+ * - 5 Tướng Vòng Ngoài: Tuần tra, phát hiện Bụi Cỏ (Bush Stealth), kiểm tra tầm thật & tăng `enemySkillsCast`.
  */
 
 import { WORLD } from '../config/constants.js';
 import { getDifficultyState } from '../config/difficultyCurve.js';
 import { eventBus } from '../core/EventBus.js';
-import { pickCasterSpell } from '../data/perimeterCasters.data.js';
+import { getInRangeCasterSpells, pickCasterSpell } from '../data/perimeterCasters.data.js';
 import { CollisionSystem } from './CollisionSystem.js';
 
 export class AISystem {
@@ -27,7 +27,7 @@ export class AISystem {
     updateLaneTargetBot(bot, dt, projectiles, diffState = null) {
         if (bot.rootTimer > 0 || bot.castLockTimer > 0) return;
 
-        const profile = diffState || getDifficultyState(0, 0);
+        const profile = diffState || getDifficultyState(0);
         bot.aiChangeDirTimer -= dt;
         bot.aiReactionCooldown = Math.max(0, bot.aiReactionCooldown - dt);
 
@@ -90,17 +90,16 @@ export class AISystem {
     }
 
     /**
-     * Bộ đếm nhịp tung chiêu của 5 tướng vòng ngoài theo 1 đường cong tăng dần (chống Chain-CC).
+     * Điều phối xả chiêu dựa trên khoảng cách thực tế (tether spacing) & đếm `enemySkillsCast`.
      */
-    updateHazardSpawner(dt, { modeConfig, casters, player, diffState = null, timeSurvived = 0, score = 0, combatSystem }) {
+    updateHazardSpawner(dt, { modeConfig, casters, player, diffState = null, stats = null, combatSystem }) {
         if (!modeConfig?.spawnEnemyHazards || casters.length === 0 || !player) return;
 
         this.hazardTimer -= dt;
         if (this.hazardTimer > 0) return;
 
-        const profile = diffState || getDifficultyState(timeSurvived, score);
-        // Chống Chain-CC: tạm hoãn xả chiêu khi người chơi đang bị Trói hoặc vừa trúng chiêu
-        if (player.rootTimer > 0 || player.recentHitGraceTimer > 0) {
+        const profile = diffState || getDifficultyState({ enemySkillsCast: stats?.enemySkillsCast || 0 });
+        if (player.rootTimer > 0 || player.recentHitGraceTimer > 0 || player.activeTether) {
             this.hazardTimer = 0.55;
             return;
         }
@@ -111,22 +110,37 @@ export class AISystem {
             return;
         }
 
-        this.hazardTimer = profile.hazardInterval;
+        const inRangeAll = [];
+        const inRangePreferred = [];
+        for (let i = 0; i < casters.length; i++) {
+            const c = casters[i];
+            if (c.isBusyCasting) continue;
+            const dist = Math.hypot(player.x - c.x, player.y - c.y);
+            if (getInRangeCasterSpells(c.config, dist).length === 0) continue;
+            const entry = { caster: c, index: i, dist };
+            inRangeAll.push(entry);
+            if (i !== this.lastCasterIndex) inRangePreferred.push(entry);
+        }
 
-        const available = casters.filter((c, idx) => !c.isBusyCasting && idx !== this.lastCasterIndex);
-        if (available.length === 0) return;
+        const pool = inRangePreferred.length > 0 ? inRangePreferred : inRangeAll;
+        if (pool.length === 0) {
+            this.hazardTimer = 0.25;
+            return;
+        }
 
-        const caster = available[Math.floor(Math.random() * available.length)];
-        this.lastCasterIndex = casters.indexOf(caster);
-
-        const spell = pickCasterSpell(caster.config);
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        const spell = pickCasterSpell(chosen.caster.config, chosen.dist);
         if (!spell) return;
 
-        const aim = this.computePredictiveAim(player);
-        combatSystem.spawnEnemySpell(caster, spell, aim.x, aim.y, profile.hazardSpeedMult, profile.windupMult || 1.0);
+        this.lastCasterIndex = chosen.index;
+        this.hazardTimer = profile.hazardInterval;
+
+        const aim = this.computePredictiveAim(player, chosen.caster, spell);
+        combatSystem.spawnEnemySpell(chosen.caster, spell, aim.x, aim.y, 1.0, 1.0);
+        if (stats) stats.enemySkillsCast = (stats.enemySkillsCast || 0) + 1;
     }
 
-    computePredictiveAim(player) {
+    computePredictiveAim(player, caster = null, spell = null) {
         let aimX = player.x;
         let aimY = player.y;
 
@@ -135,20 +149,30 @@ export class AISystem {
             const dy = player.targetY - player.y;
             const d = Math.hypot(dx, dy);
             if (d > 15) {
-                const leadTime = 0.24 + Math.random() * 0.28;
+                const leadTime = 0.20 + Math.random() * 0.24;
                 aimX += (dx / d) * player.getCurrentMoveSpeed() * leadTime;
                 aimY += (dy / d) * player.getCurrentMoveSpeed() * leadTime;
             }
         } else {
-            aimX += (Math.random() - 0.5) * 35;
-            aimY += (Math.random() - 0.5) * 35;
+            aimX += (Math.random() - 0.5) * 32;
+            aimY += (Math.random() - 0.5) * 32;
         }
 
-        const maxX = WORLD.ARENA_RX * 0.85;
-        const maxY = WORLD.ARENA_RY * 0.85;
-        return {
-            x: Math.max(-maxX, Math.min(maxX, aimX)),
-            y: Math.max(-maxY, Math.min(maxY, aimY))
-        };
+        const maxX = WORLD.ARENA_RX * 0.88;
+        const maxY = WORLD.ARENA_RY * 0.88;
+        aimX = Math.max(-maxX, Math.min(maxX, aimX));
+        aimY = Math.max(-maxY, Math.min(maxY, aimY));
+
+        if (caster && spell?.kind === 'ground_aoe' && spell.range > 0) {
+            const dx = aimX - caster.x;
+            const dy = aimY - caster.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > spell.range) {
+                aimX = caster.x + (dx / dist) * spell.range;
+                aimY = caster.y + (dy / dist) * spell.range;
+            }
+        }
+
+        return { x: aimX, y: aimY };
     }
 }

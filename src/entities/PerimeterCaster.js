@@ -32,15 +32,25 @@ export class PerimeterCaster {
         this.castTotalTime = 0;
         this.castSlot = 'Q';
         this.castSpellName = '';
+        this.hideAimDuringWindup = false;
+        this.pendingAimX = 0;
+        this.pendingAimY = 0;
         this.pendingFireCallback = null;
+        this.tetherLockTimer = 0;
     }
 
     /**
-     * Dừng đi tuần, quay mặt về hướng ngắm và bắt đầu đếm ngược Cast Windup.
+     * Dừng đi tuần và bắt đầu đếm ngược Cast Windup.
+     * Nếu `hideAim: true` (Thresh Q), giữ nguyên hướng mặt lúc đang đi cho tới khi phóng móc.
      */
-    beginCast(windupDuration, slot, spellName, targetX, targetY, onFire) {
+    beginCast(windupDuration, slot, spellName, targetX, targetY, onFire, { hideAim = false } = {}) {
         this.isMoving = false;
-        this.facingAngle = Math.atan2(targetY - this.y, targetX - this.x);
+        this.hideAimDuringWindup = Boolean(hideAim);
+        this.pendingAimX = targetX;
+        this.pendingAimY = targetY;
+        if (!this.hideAimDuringWindup) {
+            this.facingAngle = Math.atan2(targetY - this.y, targetX - this.x);
+        }
         this.castLockTimer = windupDuration;
         this.castTotalTime = windupDuration;
         this.castSlot = slot;
@@ -49,7 +59,7 @@ export class PerimeterCaster {
     }
 
     get isBusyCasting() {
-        return this.castLockTimer > 0;
+        return this.castLockTimer > 0 || this.tetherLockTimer > 0;
     }
 
     updateOrbit(dt) {
@@ -57,7 +67,9 @@ export class PerimeterCaster {
             this.castLockTimer -= dt;
             if (this.castLockTimer <= 0) {
                 this.castLockTimer = 0;
-                this.isMoving = true;
+                this.facingAngle = Math.atan2(this.pendingAimY - this.y, this.pendingAimX - this.x);
+                this.hideAimDuringWindup = false;
+                this.isMoving = this.tetherLockTimer <= 0;
                 if (this.pendingFireCallback) {
                     const cb = this.pendingFireCallback;
                     this.pendingFireCallback = null;
@@ -67,12 +79,17 @@ export class PerimeterCaster {
             return;
         }
 
+        if (this.tetherLockTimer > 0) {
+            this.tetherLockTimer = Math.max(0, this.tetherLockTimer - dt);
+            this.isMoving = false;
+            return;
+        }
+        this.isMoving = true;
+
         this.dirChangeTimer -= dt;
         if (this.dirChangeTimer <= 0) {
             this.dirChangeTimer = 6.0 + Math.random() * 6.0;
-            if (Math.random() < 0.35) {
-                this.orbitDir *= -1;
-            }
+            if (Math.random() < 0.35) this.orbitDir *= -1;
         }
 
         const prevX = this.x;

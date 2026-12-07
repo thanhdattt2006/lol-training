@@ -40,7 +40,7 @@ export const CHAMPIONS = Object.freeze({
     },
     passiveName: 'Pháp Lực Gia Tăng',
     passiveIconUrl: getPassiveIcon('Ezreal_RisingSpellForce.png'),
-    passiveDesc: 'Q trúng đích giảm 1.5s hồi chiêu mọi kỹ năng.',
+    passiveDesc: 'Mỗi kỹ năng trúng đích cộng +10% Tốc đánh (tối đa 5 tầng = +50% trong 6s).',
     baseHp: UNIT_HP.CHAMPION,
     baseMp: 100,
     hpRegen: 0,

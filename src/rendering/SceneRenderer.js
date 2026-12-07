@@ -82,7 +82,7 @@ export class SceneRenderer {
         this.mapRenderer.renderBrushOverlays(ctx, elapsedTime);
 
         if (combatSystem) {
-            VfxRenderer.renderProjectilesAndEffects(ctx, combatSystem, elapsedTime);
+            VfxRenderer.renderProjectilesAndEffects(ctx, combatSystem, elapsedTime, player);
         }
 
         ctx.restore();

@@ -61,14 +61,13 @@ Khi thực hiện refactor ở các phiên chat tiếp theo, hãy làm lần lư
 
 ---
 
-## 3. Lộ Trình Mở Rộng Tính Năng Sau Khi Hoàn Tất Refactor (Phase 5 – Phase 14)
+## 3. Lộ Trình Mở Rộng Tính Năng Sau Khi Hoàn Tất Refactor (Phase 5 – Phase 17)
 
 > Toàn bộ kế hoạch mở rộng chi tiết đã được tách riêng thành tài liệu chuyên sâu tại **[`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md)**, bao gồm:
-> - **Đã hoàn tất (Phase 5–10):** Sprite 16-frame Ezreal, Con trỏ PNG chuẩn hotspot, Hextech Options 5 tab (FPS Cap, ánh sáng/màu sắc, mù màu), 10 huy hiệu Rank PNG, cân bằng AI/Anti-Chain-CC, Phép Thanh Tẩy (`Cleanse`) và chọn D/F tự do.
-> - **Ưu tiên kế tiếp (Phase 11–13):**
->   - **Phase 11:** Chuẩn hóa tốc độ di chuyển/cast/đạn về tỉ lệ LoL (`0.54×`), mở rộng sân đấu (`ARENA 620×430`, `PATROL 730×510`), đổi sang **1 Lính + 1 Tướng** cùng lúc, và thay 4 mức độ khó cũ bằng **1 thang độ khó tự tăng dần duy nhất**.
->   - **Phase 12:** Tái thiết kế luồng 2 màn hình chuẩn League Client: **Màn 1 Chọn Chế Độ** ([`choose_mode.png`](../src/assets/sample/choose_mode.png)) $\rightarrow$ **Màn 2 Chọn Tướng** ([`choose_champion.png`](../src/assets/sample/choose_champion.png)) sạch toàn bộ widget thừa.
->   - **Phase 13:** Pipeline **2.5D Painted Sprite Sheet** (Nano Pro + Python Auto Foot-Anchor Align) cho toàn bộ tướng & lính.
-> - **Tương lai (Phase 14):** Thêm tướng mới (Ahri, Yasuo, Zed), bot rìa (Pyke, Xerath, Vel'Koz) và Telemetry.
+> - **Đã hoàn tất (Phase 5–14):** Sprite 2.5D auto-aligned, Con trỏ PNG chuẩn hotspot, Hextech Options 5 tab, 10 huy hiệu Rank PNG, Anti-Chain-CC & Thanh Tẩy (`Cleanse`), tái cân bằng sân đấu `1 Lính + 1 Tướng`, luồng 2 màn hình chuẩn League Client, chuẩn hóa kỹ năng LoL 1:1 & độ khó thuần theo `enemySkillsCast`.
+> - **Kế tiếp (Phase 15–16):**
+>   - **Phase 15:** Bộ **2.5D Skill VFX Sprite Sheets** (`src/assets/vfx/`) + hoàn tất `nidalee_sheet.png`.
+>   - **Phase 16:** Tối ưu 144 FPS & cảm giác combo (Input Buffering `0.20s`, Offscreen Glow Cache thay `ctx.shadowBlur`, Swept Collision, Zero-GC).
+> - **Tương lai (Phase 17):** Thêm tướng mới (Ahri, Yasuo, Zed), bot rìa (Pyke, Xerath, Vel'Koz) và Telemetry phản xạ (`ms`).
 
 Hãy đọc [`ai/EXPANSION_ROADMAP.md`](./EXPANSION_ROADMAP.md) trước khi triển khai các Phase tiếp theo.

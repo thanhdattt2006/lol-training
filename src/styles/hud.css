@@ -201,11 +201,44 @@
 }
 
 .passive-slot {
+    position: relative;
     width: 34px;
     height: 34px;
     border: 1.5px solid var(--hex-gold);
     border-radius: 4px;
     overflow: hidden;
+}
+
+.passive-stacks-badge {
+    position: absolute;
+    bottom: 1px;
+    right: 2px;
+    min-width: 14px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: rgba(2, 10, 18, 0.92);
+    border: 1px solid #00f2ff;
+    color: #00f2ff;
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 13px;
+    text-align: center;
+    display: none;
+}
+
+.passive-stacks-badge.visible {
+    display: block;
+}
+
+.ability-slot.recast-ready {
+    border-color: #00f2ff;
+    box-shadow: 0 0 12px rgba(0, 242, 255, 0.78);
+}
+
+.ability-slot.recast-ready .cd-overlay,
+.ability-slot.recast-ready .cd-timer {
+    opacity: 0;
 }
 
 #hud-passive-img {

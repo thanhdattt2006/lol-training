@@ -180,6 +180,10 @@ export class InputManager {
             });
             return;
         }
+        if (state.combatSystem?.hasRecastableSkill(slot)) {
+            this.onExecuteSkill(slot, worldPt.x, worldPt.y);
+            return;
+        }
         if (state.player.cooldowns[slot] > 0) return;
 
         const settings = settingsStore.get();

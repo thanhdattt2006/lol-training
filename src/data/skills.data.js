@@ -1,5 +1,5 @@
 /**
- * Dữ liệu bộ kỹ năng Q, W, E, R của các tướng (hệ thống sát thương theo ô: 1 HP / +1 HP / 2 HP).
+ * Authentic 1:1 LoL Player Skill Registry (0.54x scale: 65u hitbox -> 35px, 3-4-5 HP system).
  */
 
 import { getSpellIcon } from '../config/ddragon.js';
@@ -17,16 +17,16 @@ export const SKILLS = Object.freeze({
         cooldown: 2.8,
         manaCost: 15,
         castTime: 0.25,
-        range: 760,
-        speed: 1020,
-        radius: 34,
+        range: 650,
+        speed: 1080,
+        radius: 32,
         damage: 1,
         pierceMinions: false,
         color: '#00f2ff',
         secondaryColor: '#ffffff',
         cdrRefundOnHit: 1.5,
         detonatesMark: true,
-        description: 'Gây 1 HP sát thương. Trúng đích giảm 1.5s hồi chiêu mọi kỹ năng.'
+        description: 'Gây 1 HP sát thương. Trúng đích giảm 1.5s hồi chiêu mọi kỹ năng & cộng tầng Nội tại.'
     },
     ezreal_w: {
         id: 'ezreal_w',
@@ -39,9 +39,9 @@ export const SKILLS = Object.freeze({
         cooldown: 6.5,
         manaCost: 20,
         castTime: 0.25,
-        range: 740,
-        speed: 900,
-        radius: 38,
+        range: 650,
+        speed: 920,
+        radius: 42,
         damage: 0,
         appliesMark: true,
         markBonusDamage: 1,
@@ -61,10 +61,10 @@ export const SKILLS = Object.freeze({
         visualStyle: 'ezreal_e',
         cooldown: 9.0,
         manaCost: 30,
-        castTime: 0.24,
-        range: 300,
-        boltRange: 480,
-        speed: 960,
+        castTime: 0.25,
+        range: 260,
+        boltRange: 410,
+        speed: 1080,
         damage: 1,
         detonatesMark: true,
         color: '#38f3ff',
@@ -81,16 +81,16 @@ export const SKILLS = Object.freeze({
         visualStyle: 'ezreal_r',
         cooldown: 16.0,
         manaCost: 50,
-        castTime: 0.95,
+        castTime: 1.00,
         range: 1650,
-        speed: 1040,
-        radius: 92,
+        speed: 1080,
+        radius: 86,
         damage: 2,
         pierceAll: true,
         detonatesMark: true,
         color: '#ffbe0b',
         secondaryColor: '#00f2ff',
-        description: 'Bắn cung ánh sáng xuyên qua mọi Lính và Tướng, gây 2 HP sát thương.'
+        description: 'Tụ 1.0s rồi bắn cung ánh sáng xuyên mọi Lính và Tướng, gây 2 HP sát thương.'
     },
 
     // --- LUX ---
@@ -105,9 +105,10 @@ export const SKILLS = Object.freeze({
         cooldown: 4.8,
         manaCost: 20,
         castTime: 0.25,
-        range: 780,
-        speed: 660,
+        range: 680,
+        speed: 650,
         radius: 38,
+        maxTargets: 2,
         damage: 1,
         rootDuration: 1.3,
         appliesMark: true,
@@ -115,25 +116,29 @@ export const SKILLS = Object.freeze({
         markDuration: 4.5,
         color: '#fff07c',
         secondaryColor: '#ffffff',
-        description: 'Gây 1 HP, trói chân 1.3s và đánh dấu (+1 HP khi kích nổ).'
+        description: 'Xuyên qua mục tiêu đầu, trói tối đa 2 mục tiêu (1.3s), gây 1 HP và đánh dấu Chói Lòa.'
     },
     lux_w: {
         id: 'lux_w',
         slot: 'W',
         name: 'Lăng Kính Phòng Hộ',
-        dmgBadge: '+1 Giáp',
+        dmgBadge: '+2 Giáp',
         iconUrl: getSpellIcon('LuxPrismaticWave.png'),
-        type: 'shield_buff',
+        type: 'boomerang_shield',
         visualStyle: 'lux_w',
         cooldown: 8.0,
         manaCost: 25,
-        castTime: 0.20,
-        range: 450,
+        castTime: 0.25,
+        range: 620,
+        speed: 1150,
+        returnSpeed: 1250,
+        radius: 34,
         shieldAmount: 1,
-        shieldDuration: 4.0,
+        maxShield: 2,
+        shieldDuration: 3.5,
         color: '#90f1ef',
         secondaryColor: '#fff3b0',
-        description: 'Tạo +1 Ô Giáp Ảo chặn sát thương trong 4 giây.'
+        description: 'Ném gậy ánh sáng đi-về: +1 Giáp lúc ném và +1 Giáp (tối đa 2) khi gậy quay về tay.'
     },
     lux_e: {
         id: 'lux_e',
@@ -146,16 +151,19 @@ export const SKILLS = Object.freeze({
         cooldown: 5.5,
         manaCost: 25,
         castTime: 0.25,
-        range: 740,
-        radius: 145,
-        delay: 0.60,
+        range: 650,
+        radius: 155,
+        travelSpeed: 650,
+        delay: 1.20,
+        slowMultiplier: 0.30,
+        recastSlot: 'E',
         damage: 1,
         appliesMark: true,
         markBonusDamage: 1,
         markDuration: 4.5,
         color: '#ffe66d',
         secondaryColor: '#72efdd',
-        description: 'Nổ vùng ánh sáng gây 1 HP cho mọi mục tiêu trong vùng và đánh dấu (+1 HP).'
+        description: 'Phóng cầu ánh sáng làm chậm 30% trong vùng. Bấm E lần 2 để kích nổ ngay (1 HP + Chói Lòa).'
     },
     lux_r: {
         id: 'lux_r',
@@ -167,16 +175,17 @@ export const SKILLS = Object.freeze({
         visualStyle: 'lux_r',
         cooldown: 15.0,
         manaCost: 50,
-        castTime: 0.95,
+        castTime: 1.00,
         range: 1650,
-        radius: 62,
+        radius: 42,
         damage: 2,
         detonatesMark: true,
         appliesMark: true,
         markBonusDamage: 1,
+        markDuration: 4.5,
         color: '#fff799',
         secondaryColor: '#ff4d8d',
-        description: 'Tia Laser xuyên toàn bộ Lính và Tướng gây 2 HP (+1 HP nếu có dấu ấn).'
+        description: 'Tụ 1.0s rồi bắn tia Laser gây 2 HP, kích nổ dấu ấn Chói Lòa cũ và gắn dấu ấn mới.'
     }
 });
 

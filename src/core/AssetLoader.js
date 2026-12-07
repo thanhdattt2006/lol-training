@@ -10,6 +10,7 @@ import { SKILLS } from '../data/skills.data.js';
 import { MINION_SPRITES } from '../data/sprites.data.js';
 import { SUMMONER_SPELLS } from '../data/summoners.data.js';
 import { PERIMETER_CASTERS } from '../data/perimeterCasters.data.js';
+import { VFX_SHEET_URLS } from '../data/vfxSprites.data.js';
 
 export class AssetLoader {
     constructor() {
@@ -100,6 +101,7 @@ export class AssetLoader {
         }
 
         urls.push(
+            ...VFX_SHEET_URLS,
             './src/assets/common/new_cursor.png',
             './src/assets/common/old_cursor.png',
             './src/assets/common/new_cursor_enemy.png',

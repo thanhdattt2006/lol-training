@@ -222,13 +222,14 @@ Tài liệu này là lộ trình mở rộng chính thức sau khi đã hoàn t�
 
 ---
 
-## Phase 15: Bộ 2.5D Skill VFX Sprite Sheets & Hoàn Tất `nidalee_sheet.png`
+## Phase 15: Bộ 2.5D Skill VFX Sprite Sheets & Pipeline `--mode vfx` *(Đã hoàn tất)*
 
-- [ ] **15.1. Mở rộng [`tools/align_spritesheet.py`](../tools/align_spritesheet.py) với chế độ `--mode vfx`:**
-  - Tách nền, giữ rìa hào quang bán trong suốt và căn chuẩn **trọng tâm quang học `(0.5, 0.5)`** cho đạn xoay 360°.
-- [ ] **15.2. Sản xuất & Tích hợp Sprite Sheet Kỹ Năng (`src/assets/vfx/`) + `nidalee_sheet.png`:**
-  - Tạo & căn chỉnh `ezreal_vfx_sheet.png`, `lux_vfx_sheet.png`, `caster_vfx_sheet.png` cùng `src/assets/character/nidalee_sheet.png` (đạt 10/10 nhân vật dùng Sprite Sheet).
-  - Xây dựng `src/data/vfxSprites.data.js` & `src/rendering/SpriteVfxRenderer.js`, tích hợp vào `VfxRenderer.js` & `AssetLoader.js` (vẽ chuỗi mắt xích lặp lại cho Thresh/Blitz và lồng trói sáng/tối khi dính CC).
+- [x] **15.1. Mở rộng [`tools/align_spritesheet.py`](../tools/align_spritesheet.py) với chế độ `--mode vfx` & `--bg black`:**
+  - Đã bổ sung chế độ `--mode vfx` căn chuẩn **trọng tâm quang học `(0.5, 0.5)`** cho đạn xoay 360°, cùng bộ tách nền đen phát sáng (`--bg black`) giữ nguyên lõi kim loại tối và khử viền xám (`alpha feather + RGB unpremultiply`).
+- [x] **15.2. Sản xuất & Tích hợp Bộ 3 Sprite Sheet Kỹ Năng (`src/assets/vfx/`):**
+  - Đã tạo script dựng VFX 2.5D siêu mẫu 4× [`tools/render_vfx_sheets.py`](../tools/render_vfx_sheets.py) xuất 3 bộ PNG trong suốt `512×512` (`2×2 @ 256px`, `cornerA = 0`): [`ezreal_vfx_sheet.png`](../src/assets/vfx/ezreal_vfx_sheet.png), [`lux_vfx_sheet.png`](../src/assets/vfx/lux_vfx_sheet.png), [`caster_vfx_sheet.png`](../src/assets/vfx/caster_vfx_sheet.png) *(đồng thời tương thích thay 1-1 với sheet AI khi có ảnh mới qua `align_spritesheet.py --mode vfx`)*.
+  - Đã xây dựng [`src/data/vfxSprites.data.js`](../src/data/vfxSprites.data.js) & [`src/rendering/SpriteVfxRenderer.js`](../src/rendering/SpriteVfxRenderer.js), tích hợp vào [`VfxRenderer.js`](../src/rendering/VfxRenderer.js), [`EntityRenderer.js`](../src/rendering/EntityRenderer.js) & [`AssetLoader.js`](../src/core/AssetLoader.js) (hỗ trợ 13 hiệu ứng đạn/vòng/boomerang/lồng trói + dây mắt xích ghép liên hoàn cho Thresh/Blitz).
+  - *(Lưu ý: `nidalee_sheet.png` tạm giữ fallback vector [`drawNidalee.js`](../src/rendering/champions/drawNidalee.js) do dịch vụ AI tạo ảnh đang báo quá tải `HTTP 503 UNAVAILABLE`.)*
 
 ---
 

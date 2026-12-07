@@ -9,6 +9,7 @@ import { MINION_SPRITES } from '../data/sprites.data.js';
 import { drawChampionArt, drawMinionArt } from './champions/index.js';
 import { HealthBarRenderer } from './HealthBarRenderer.js';
 import { SpriteCharacterRenderer } from './SpriteCharacterRenderer.js';
+import { SpriteVfxRenderer } from './SpriteVfxRenderer.js';
 
 function drawGroundEllipse(ctx, rx, ry, stroke, fill = null, lineWidth = 2, dash = null, rot = 0) {
     ctx.save();
@@ -144,7 +145,7 @@ export function renderChampion(ctx, champ, elapsedTime, { showHitbox, showAttack
     if (champ.ccImmuneTimer > 0) {
         drawGroundEllipse(ctx, 42, 29, 'rgba(123, 241, 255, 0.85)', null, 2.2, [8, 6], -elapsedTime * 3.5);
     }
-    if (champ.rootTimer > 0) {
+    if (champ.rootTimer > 0 && !SpriteVfxRenderer.drawSnareCage(ctx, elapsedTime)) {
         drawGroundEllipse(ctx, 38, 26, '#c77dff', 'rgba(157, 78, 221, 0.28)', 3, null, elapsedTime * 2);
     }
 
